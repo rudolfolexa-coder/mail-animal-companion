@@ -136,7 +136,16 @@
   }
   injectFontFace();
 
+  // Chrome only lets a page start audio after the user has clicked or typed
+  // on it. Before that, sounds are skipped quietly instead of being blocked
+  // (which logs an "AudioContext was not allowed to start" warning).
+  function audioUnlocked() {
+    const ua = navigator.userActivation;
+    return !ua || ua.hasBeenActive;
+  }
+
   function getAudioContext() {
+    if (!audioUnlocked()) throw new Error('Sound waits for a first click or key press on the page.');
     if (!window.__sendFxAudioCtx) {
       window.__sendFxAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
@@ -538,7 +547,7 @@
     if (!isExtensionContextValid()) return;
     try {
       chrome.storage.sync.get({ muted: false }, ({ muted }) => {
-        if (muted) return;
+        if (muted || !audioUnlocked()) return;
         const ctx = getAudioContext();
         if (ctx.state === 'suspended') {
           ctx.resume().then(playAchievementFanfare).catch(() => {});
@@ -621,7 +630,7 @@
   }
 
   function playThemeSound(soundConfig) {
-    if (!soundConfig) return;
+    if (!soundConfig || !audioUnlocked()) return;
     // No recorded files for this action - skip straight to the synth instead
     // of burning a few doomed fetch attempts first.
     if (!soundConfig.folder) {
@@ -750,7 +759,7 @@
 
     let talkEnabled = false;
     if (themeId && isExtensionContextValid()) {
-      chrome.storage.sync.get({ muted: false }, ({ muted }) => { talkEnabled = !muted; });
+      chrome.storage.sync.get({ muted: false }, ({ muted }) => { talkEnabled = !muted && audioUnlocked(); });
       try {
         const ctx = getAudioContext();
         if (ctx.state === 'suspended') ctx.resume().catch(() => {});
@@ -2498,7 +2507,7 @@
     if (!isExtensionContextValid()) return;
     try {
       chrome.storage.sync.get({ muted: false }, ({ muted }) => {
-        if (muted) return;
+        if (muted || !audioUnlocked()) return;
         const ctx = getAudioContext();
         if (ctx.state === 'suspended') {
           ctx.resume().then(() => playScribbleSoundOnce(duration)).catch(() => {});
@@ -7071,14 +7080,19 @@ ${Object.entries(props).map(([k, v]) => `    <apps:property name="${xmlAttr(k)}"
 
   // --- On-device AI availability (for layer 2) ---------------------------
   // Only *asks* Chrome whether its built-in models are usable here; never
-  // triggers a download (that needs create() + a user gesture).
+  // triggers a download (that needs create() + a user gesture). Each probe
+  // names the language it would use (English) - Chrome warns otherwise.
   async function getOnDeviceAiStatus() {
-    const probe = async (name) => {
+    const probe = async (name, options) => {
       const api = globalThis[name];
       if (!api || typeof api.availability !== 'function') return 'missing';
-      try { return await api.availability(); } catch (_) { return 'error'; }
+      try { return await api.availability(options); } catch (_) { return 'error'; }
     };
-    return { prompt: await probe('LanguageModel'), proofreader: await probe('Proofreader'), rewriter: await probe('Rewriter') };
+    return {
+      prompt: await probe('LanguageModel', { expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] }),
+      proofreader: await probe('Proofreader', { expectedInputLanguages: ['en'] }),
+      rewriter: await probe('Rewriter', { expectedInputLanguages: ['en'], outputLanguage: 'en' })
+    };
   }
 
   function describeAiStatus(status) {

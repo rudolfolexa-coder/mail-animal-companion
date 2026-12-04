@@ -286,12 +286,17 @@ initFeatures();
 // Only asks; never starts a model download.
 async function showAiStatus() {
   const el = document.getElementById('ai-status');
-  const probe = async (name) => {
+  // Each probe names the language it would use (English) - Chrome warns otherwise.
+  const probe = async (name, options) => {
     const api = globalThis[name];
     if (!api || typeof api.availability !== 'function') return 'missing';
-    try { return await api.availability(); } catch (_) { return 'error'; }
+    try { return await api.availability(options); } catch (_) { return 'error'; }
   };
-  const status = { prompt: await probe('LanguageModel'), proofreader: await probe('Proofreader'), rewriter: await probe('Rewriter') };
+  const status = {
+    prompt: await probe('LanguageModel', { expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] }),
+    proofreader: await probe('Proofreader', { expectedInputLanguages: ['en'] }),
+    rewriter: await probe('Rewriter', { expectedInputLanguages: ['en'], outputLanguage: 'en' })
+  };
   const values = Object.values(status);
   let text;
   if (values.includes('available')) text = 'On-device AI: ready on this computer';
