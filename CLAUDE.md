@@ -109,7 +109,7 @@ The pet walks through the features in the dialog, one step per screen (`tourStep
 ### Effects, achievements, background
 
 - `playEffect(theme, actionKey, muted, source)` drives the send/schedule celebration (sound + typewritten message + sprite talk), cleaned up via `createPausableTimeout` (hover pauses). `pixelConfetti` is reused for tidy celebrations.
-- `achievements.js` tracks unlocks in `chrome.storage.sync` across `collector`, `daily`/`weekly`/`total`, and `milestone` (one-off actions incl. the Tidy-up ones: `first-sweep`, `first-unsubscribe`, `organizer-filters`, `declutter-500`). Icons are 32×32 pixel SVGs in `icons/Achievements/icons-pixel/`.
+- `achievements.js` tracks unlocks in `chrome.storage.sync` across `collector`, `daily`/`weekly`/`total`, and `milestone` (one-off actions incl. the Tidy-up ones: `first-sweep`, `first-unsubscribe`, `organizer-filters`, `declutter-500`, plus `first-contact`, `penciled-in`, `game-first`/`game-flawless`/`game-speed`, `gotcha`, `grand-tour`, `say-cheese`). Milestones with a `counter` (`notes-10`, `reminders-10`, `pets-10`) show progress from `achv_counts` and unlock via `achvBumpCounter(key, by)`; one-offs via `achvUnlockMilestone(id)`. In content.js wrap either in `achvToast(...)` to show the unlock toast. Icons are 32×32 pixel SVGs in `icons/Achievements/icons-pixel/`.
 - `background.js` is a thin service worker: grammar-check fetch (dodges Gmail's CSP), `captureVisibleTab` for screenshots, `downloads.download` for data-URL files (images, backups, filter files, notebook files), the Notebook's attachment fetch, and the "Add as note" context menu.
 
 ### Screenshot capture

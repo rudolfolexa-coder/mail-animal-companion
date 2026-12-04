@@ -184,6 +184,10 @@ async function renderAchievementsView() {
           const count = unlocked ? a.threshold : Math.min(a.threshold, otherUnlockedCount);
           pct = Math.round((count / a.threshold) * 100);
           progressText = `${count}/${a.threshold} unlocked`;
+        } else if (a.counter) {
+          const count = unlocked ? a.threshold : Math.min(a.threshold, (data.achv_counts || {})[a.counter] || 0);
+          pct = Math.round((count / a.threshold) * 100);
+          progressText = `${count}/${a.threshold}`;
         } else {
           pct = unlocked ? 100 : 0;
           progressText = unlocked ? 'Unlocked' : 'Not yet';

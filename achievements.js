@@ -82,6 +82,20 @@ const ACHIEVEMENTS = [
     kind: 'action',
     icon: ACHV_ICON_BASE + '20-declutterer.svg'
   },
+  // --- Added with the Notebook reminders, typing game, walks and tour ---
+  // `counter` ones show progress (achv_counts[counter] / threshold) and are
+  // unlocked by achvBumpCounter; the rest by achvUnlockMilestone.
+  { id: 'first-contact', name: 'Little Black Book', description: 'Add your first contact to the Notebook.', category: 'milestone', kind: 'action', icon: ACHV_ICON_BASE + '21-little-black-book.svg' },
+  { id: 'notes-10', name: 'Note to Self', description: 'Write 10 notes in the Notebook.', category: 'milestone', kind: 'progress', counter: 'notes', threshold: 10, icon: ACHV_ICON_BASE + '22-note-to-self.svg' },
+  { id: 'reminders-10', name: 'Promise Kept', description: 'Complete 10 reminders - mark them done, or email the person.', category: 'milestone', kind: 'progress', counter: 'remindersDone', threshold: 10, icon: ACHV_ICON_BASE + '23-promise-kept.svg' },
+  { id: 'penciled-in', name: 'Penciled In', description: 'Send a reminder to Google Calendar.', category: 'milestone', kind: 'action', icon: ACHV_ICON_BASE + '24-penciled-in.svg' },
+  { id: 'game-first', name: 'Warm-Up', description: 'Finish your first typing game.', category: 'milestone', kind: 'action', icon: ACHV_ICON_BASE + '25-warm-up.svg' },
+  { id: 'game-flawless', name: 'Flawless', description: 'Win a typing game without losing a heart.', category: 'milestone', kind: 'action', icon: ACHV_ICON_BASE + '26-flawless.svg' },
+  { id: 'game-speed', name: 'Speed Demon', description: 'Win a typing game at 60 words per minute or faster.', category: 'milestone', kind: 'action', icon: ACHV_ICON_BASE + '27-speed-demon.svg' },
+  { id: 'pets-10', name: 'Best Friends', description: 'Pet your companion 10 times.', category: 'milestone', kind: 'progress', counter: 'pets', threshold: 10, icon: ACHV_ICON_BASE + '28-best-friends.svg' },
+  { id: 'gotcha', name: 'Gotcha!', description: 'Let your pet catch your mouse while it is out for a walk.', category: 'milestone', kind: 'action', icon: ACHV_ICON_BASE + '29-gotcha.svg' },
+  { id: 'grand-tour', name: 'Grand Tour', description: 'Finish the tour.', category: 'milestone', kind: 'action', icon: ACHV_ICON_BASE + '30-grand-tour.svg' },
+  { id: 'say-cheese', name: 'Say Cheese', description: 'Save your first screenshot.', category: 'milestone', kind: 'action', icon: ACHV_ICON_BASE + '31-say-cheese.svg' },
   {
     id: 'achievement-hunter',
     name: 'Achievement Hunter',
@@ -98,7 +112,8 @@ const ACHV_DEFAULTS = {
   achv_daily: { date: '', count: 0 },
   achv_weekly: { weekStart: '', count: 0 },
   achv_total: { count: 0 },
-  achv_unlocked: {}
+  achv_unlocked: {},
+  achv_counts: {}
 };
 
 function achvTodayKey() {
@@ -127,7 +142,8 @@ async function achvResetAll() {
     achv_daily: { date: '', count: 0 },
     achv_weekly: { weekStart: '', count: 0 },
     achv_total: { count: 0 },
-    achv_unlocked: {}
+    achv_unlocked: {},
+    achv_counts: {}
   });
 }
 
@@ -197,6 +213,28 @@ async function achvUnlockMilestone(id) {
   const metaId = achvCheckMeta(unlocked);
   if (metaId) newlyUnlocked.push(metaId);
   await chrome.storage.sync.set({ achv_unlocked: unlocked });
+  return newlyUnlocked;
+}
+
+// Adds `by` to a progress counter (achv_counts[key]) and unlocks any
+// `counter` achievement that just reached its threshold. Returns an array of
+// newly-unlocked achievement ids (can include the meta one).
+async function achvBumpCounter(key, by = 1) {
+  const { achv_counts, achv_unlocked } = await achvGetData();
+  const counts = { ...achv_counts, [key]: (achv_counts[key] || 0) + by };
+  const unlocked = { ...achv_unlocked };
+  const newlyUnlocked = [];
+  ACHIEVEMENTS.forEach((a) => {
+    if (a.counter === key && !unlocked[a.id] && counts[key] >= a.threshold) {
+      unlocked[a.id] = Date.now();
+      newlyUnlocked.push(a.id);
+    }
+  });
+  if (newlyUnlocked.length) {
+    const metaId = achvCheckMeta(unlocked);
+    if (metaId) newlyUnlocked.push(metaId);
+  }
+  await chrome.storage.sync.set(newlyUnlocked.length ? { achv_counts: counts, achv_unlocked: unlocked } : { achv_counts: counts });
   return newlyUnlocked;
 }
 

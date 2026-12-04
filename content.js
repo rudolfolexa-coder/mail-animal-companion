@@ -1312,6 +1312,10 @@
         // Extension reloaded mid-game - the results still show.
       }
 
+      if (result !== 'quit') achvToast(achvUnlockMilestone('game-first'));
+      if (result === 'win' && hp === MC_GAME_HP) achvToast(achvUnlockMilestone('game-flawless'));
+      if (result === 'win' && wpm >= 60) achvToast(achvUnlockMilestone('game-speed'));
+
       const stat = (label, value) => `<div class="send-fx-game-stat"><span>${label}</span><b>${value}</b></div>`;
       game.innerHTML = `
         <p class="send-fx-game-result">${result === 'win' ? 'All done!' : result === 'lose' ? 'Out of lives!' : 'Game over'}</p>
@@ -1704,7 +1708,11 @@
     const q = (sel) => body.querySelector(sel);
     if (q('.mc-tour-skip')) q('.mc-tour-skip').addEventListener('click', () => leave(() => renderMenuView(body, theme)));
     if (q('.mc-tour-back')) q('.mc-tour-back').addEventListener('click', () => go(i - 1));
-    q('.mc-tour-next').addEventListener('click', () => (step.last ? leave(() => renderMenuView(body, theme)) : go(i + 1)));
+    q('.mc-tour-next').addEventListener('click', () => {
+      if (!step.last) { go(i + 1); return; }
+      achvToast(achvUnlockMilestone('grand-tour'));
+      leave(() => renderMenuView(body, theme));
+    });
     if (q('.mc-tour-try')) q('.mc-tour-try').addEventListener('click', () => leave(() => {
       if (step.try === 'crm') renderNotebookView(body, theme);
       else if (step.try === 'tidy') renderTidyView(body, theme);
@@ -1724,6 +1732,11 @@
     body.appendChild(back);
     applyChoiceHover(back);
     return back;
+  }
+
+  // Shows the toast for whatever a unlock/bump call newly unlocked.
+  function achvToast(promise) {
+    Promise.resolve(promise).then((ids) => (ids || []).forEach(queueAchievementToast)).catch(() => {});
   }
 
   const ACHV_CATEGORY_LABELS = {
@@ -1792,6 +1805,10 @@
             const count = unlocked ? a.threshold : Math.min(a.threshold, otherUnlockedCount);
             pct = Math.round((count / a.threshold) * 100);
             progressText = `${count}/${a.threshold} unlocked`;
+          } else if (a.counter) {
+            const count = unlocked ? a.threshold : Math.min(a.threshold, (data.achv_counts || {})[a.counter] || 0);
+            pct = Math.round((count / a.threshold) * 100);
+            progressText = `${count}/${a.threshold}`;
           } else {
             pct = unlocked ? 100 : 0;
             progressText = unlocked ? 'Unlocked' : 'Not yet';
@@ -2116,6 +2133,7 @@
     list.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, text, createdAt: Date.now() });
     notes[email] = list;
     await chrome.storage.local.set({ [NOTES_STORAGE_KEY]: notes });
+    achvToast(achvBumpCounter('notes'));
     return list;
   }
 
@@ -2876,6 +2894,7 @@
     if (!crm[email]) {
       crm[email] = { folder: '', reminders: [], addedAt: Date.now() };
       await chrome.storage.local.set({ [CRM_STORAGE_KEY]: crm });
+      achvToast(achvUnlockMilestone('first-contact'));
     }
     return crm[email];
   }
@@ -2998,6 +3017,7 @@
       details: `Reminder from Mail Animal Companion about ${name || email} (${email}).`
     });
     window.open(url, '_blank', 'noopener');
+    achvToast(achvUnlockMilestone('penciled-in'));
   }
 
   function crmDueCount(crm) {
@@ -3511,6 +3531,7 @@
           playUiClick();
           const updated = await crmRemoveReminder(email, remId);
           if (updated) crm[email] = updated;
+          achvToast(achvBumpCounter('remindersDone'));
           renderTree();
           renderRemindersPage();
         });
@@ -3969,7 +3990,7 @@
           openReminderInCalendar(email, (ctx.profile && ctx.profile.name) || email, { ...current(), followUpReason: reason.value.trim() });
         });
         const remove = () => { playUiClick(); clearTimeout(t); saveEntry((e) => { e.reminders = (e.reminders || []).filter((r) => r.id !== id); }); };
-        itemEl.querySelector('.mc-crm-done-btn').addEventListener('click', remove);
+        itemEl.querySelector('.mc-crm-done-btn').addEventListener('click', () => { remove(); achvToast(achvBumpCounter('remindersDone')); });
         itemEl.querySelector('.mc-nb-reminder-clear').addEventListener('click', remove);
       });
     }
@@ -6000,6 +6021,7 @@ ${Object.entries(props).map(([k, v]) => `    <apps:property name="${xmlAttr(k)}"
         const ids = new Set(doneNow.map((r) => r.id));
         await updateCrmEntry(email, (e) => { e.reminders = (e.reminders || []).filter((r) => !ids.has(r.id)); });
         followedUp.push({ email, name: (contacts[email] && contacts[email].name) || email, reasons: doneNow.map((r) => (r.followUpReason || '').trim()) });
+        achvToast(achvBumpCounter('remindersDone', doneNow.length));
       }
     }
     if (followedUp.length) {
@@ -6568,6 +6590,7 @@ ${Object.entries(props).map(([k, v]) => `    <apps:property name="${xmlAttr(k)}"
         dataUrl: finalDataUrl,
         filename
       });
+      if (downloadResult && downloadResult.ok) achvToast(achvUnlockMilestone('say-cheese'));
       if (!downloadStatusEl) return;
       downloadStatusEl.textContent = downloadResult && downloadResult.ok
         ? `Saved as ${filename}`
@@ -8038,6 +8061,7 @@ ${Object.entries(props).map(([k, v]) => `    <apps:property name="${xmlAttr(k)}"
         if (!await hop(j, j.x, g, 220, { height: 4 })) return false;
         land();
         if (caught) {
+          achvToast(achvUnlockMilestone('gotcha'));
           playThemedSfx(currentTheme.id, 'happy');
           hearts();
           frame(2, POSE.extra);
@@ -8262,6 +8286,7 @@ ${Object.entries(props).map(([k, v]) => `    <apps:property name="${xmlAttr(k)}"
 
     function onPetted() {
       if (!isExtensionContextValid()) return;
+      achvToast(achvBumpCounter('pets'));
       wakeUp();
       if (spriteController) spriteController.playReaction('love');
       const heartUrl = chrome.runtime.getURL('sprites/reaction-love.svg');
