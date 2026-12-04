@@ -1518,7 +1518,6 @@
       optionsEl.innerHTML = `
         ${first ? `<button class="mc-option-btn mc-option-followup" type="button" data-action="followup">${pixelIcon('bell')}Follow up with ${escapeHtml(firstName)}</button>` : ''}
         ${tidyNudge ? `<button class="mc-option-btn mc-option-followup" type="button" data-action="tidy-noise">${pixelIcon('broom')}Quiet ${noisyCount} noisy sender${noisyCount === 1 ? '' : 's'}</button>` : ''}
-        <button class="mc-option-btn" type="button" data-action="writing">${pixelIcon('pencil')}Writing check</button>
         <button class="mc-option-btn" type="button" data-action="crm">${pixelIcon('notebook')}Notebook</button>
         <button class="mc-option-btn" type="button" data-action="tidy">${pixelIcon('broom')}Tidy up my inbox</button>
         <button class="mc-option-btn" type="button" data-action="screenshot">${pixelIcon('camera')}Take a screenshot</button>
@@ -1547,7 +1546,6 @@
           playUiClick();
           const action = btn.getAttribute('data-action');
           if (action === 'followup') renderNotebookView(body, theme, due.length > 1 ? ':reminders' : first.email);
-          else if (action === 'writing') renderWritingView(body, theme);
           else if (action === 'crm') renderNotebookView(body, theme);
           else if (action === 'tidy') renderTidyView(body, theme);
           else if (action === 'tidy-noise') renderTidyView(body, theme, 'noise');
