@@ -90,7 +90,7 @@ Every email you send or schedule gets a little celebration: a typed message from
 
 Say yes and it's three, two, one, go: type three lines (easy, moderate, hard) against the clock with three lives. You get your words per minute and accuracy, and then you're sent back to work.
 
-<p>
+<p align="center">
   <img src="docs/game.png" alt="The typing game: hearts, a timer bar and the line being typed" width="480"><br>
   <sub>Green for right, red for a slip. The next line unlocks when you finish one.</sub>
 </p>
@@ -99,7 +99,7 @@ Say yes and it's three, two, one, go: type three lines (easy, moderate, hard) ag
 
 A simple contacts notebook built into Gmail: folders, notes, files, and as many reminders per person as you like. Due reminders show up on the bubble, your pet nudges you about them, and a reminder can go straight to Google Calendar. When a note mentions a time like "next week" or "v pátek", it offers to set the reminder for you.
 
-<p>
+<p align="center">
   <img src="docs/notebook.png" alt="The Notebook with folders, reminders and notes" width="640"><br>
   <sub>Folders on the left; reminders, notes and files for each person on the right.</sub>
 </p>
@@ -108,7 +108,7 @@ A simple contacts notebook built into Gmail: folders, notes, files, and as many 
 
 A small pill in every compose window and inline reply catches common slips (missing apostrophes, "could of", a/an) with one-click fixes, reminds you what you planned to tell that person, and celebrates when you cover it. Its "More checks…" link offers an optional full grammar check, which only runs after you agree to send the text to LanguageTool.
 
-<p>
+<p align="center">
   <img src="docs/coach-annie.png" alt="The writing coach pill and its list of fixes, with Tom's contact card beside the email" width="640"><br>
   <sub>Four fixes, including a follow-up Tom is still waiting for. His contact card sits next to the email.</sub>
 </p>
@@ -129,9 +129,10 @@ Spots senders you never open, helps you unsubscribe, sweeps old promotions and s
         <li><b>Sync</b> of your notebook and achievements to your other computers, through Chrome sync.</li>
         <li><b>Achievements</b> for all of the above.</li>
       </ul>
-      Everything can be switched on or off from the extension's popup.
+      <br>
+      <i>Everything can be switched on or off from the extension's popup.</i>
     </td>
-    <td align="left" valign="top" width="45%">
+    <td align="center" valign="middle" width="45%">
       <img src="docs/screenshot-annie.png" alt="Annie asking what to capture" width="280"><br>
       <sub>Annie's screenshot tool.</sub>
     </td>
