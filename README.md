@@ -46,39 +46,93 @@ Two real pets, turned into pixel art. Pick one to keep you company in Gmail. You
 
 ### Life in your inbox
 
-Your pet sits in a small bubble in the corner of Gmail. It blinks, dozes off when you're busy and wakes up when you come back. Click it for the menu, or stroke it back and forth to pet it. Now and then it hops out for a walk along the bottom of the window, has a nap, and chases your mouse if you wiggle it nearby. The first time you open Gmail, it gives you a quick tour.
+- **It lives in the corner.** Your pet sits in a small bubble, blinks, dozes off when you're busy and wakes up when you come back. The first time you open Gmail, it gives you a quick tour.
+- **Pet it.** Stroke the bubble back and forth and it purrs or wags.
+- **It goes for walks.** Now and then it hops out, wanders along the bottom of the window and has a nap. Wiggle your mouse near it and it gives chase.
 
-<p align="center">
-  <img src="docs/menu.png" alt="The companion menu, with a follow-up nudge" width="300">
-  &nbsp;&nbsp;
-  <img src="docs/walk.png" alt="Mia out for a walk next to her bubble" width="380">
-</p>
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/menu.png" alt="The companion menu, with a follow-up nudge" width="300"><br>
+      <sub>Click the bubble for the menu. It nudges you about follow-ups that are due.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/walk.gif" alt="Annie hops out of her bubble, goes for a walk, sits and hops back in" width="400"><br>
+      <sub>Now and then it goes for a walk. Wiggle your mouse and it gives chase.</sub>
+    </td>
+  </tr>
+</table>
 
 ## What it does
 
-**Send celebrations.** Every email you send or schedule gets a little celebration: a typed message from your pet, a sound and some pixel confetti. Collect all of their messages for achievements.
+### Send celebrations
 
-**Notebook.** A simple contacts notebook built into Gmail: folders, notes, files, and as many reminders per person as you like. Due reminders show up on the bubble, your pet nudges you about them, and a reminder can go straight to Google Calendar. When a note mentions a time like "next week" or "v pátek", it offers to set the reminder for you.
+Every email you send or schedule gets a little celebration: a typed message from your pet, a sound and some pixel confetti. Collect all of their messages for achievements.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/send-annie.png" alt="Annie celebrating a sent email" width="400"><br>
+      <sub>Annie celebrates a sent email.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/send.png" alt="Mia asking if you have a minute for a typing game" width="400"><br>
+      <sub>Now and then Mia asks if you've got a minute.</sub>
+    </td>
+  </tr>
+</table>
+
+### A quick typing game
+
+Say yes and it's three, two, one, go: type three lines (easy, moderate, hard) against the clock with three lives. You get your words per minute and accuracy, and then you're sent back to work.
 
 <p align="center">
-  <img src="docs/notebook.png" alt="The Notebook with folders, reminders and notes" width="640">
+  <img src="docs/game.png" alt="The typing game: hearts, a timer bar and the line being typed" width="480"><br>
+  <sub>Green for right, red for a slip. The next line unlocks when you finish one.</sub>
 </p>
 
-**A quick typing game.** Once in a while, after you send, your pet asks if you've got a minute. Three, two, one, go: type three lines (easy, moderate, hard) against the clock with three lives, see your words per minute, then get sent back to work.
+### Notebook
+
+A simple contacts notebook built into Gmail: folders, notes, files, and as many reminders per person as you like. Due reminders show up on the bubble, your pet nudges you about them, and a reminder can go straight to Google Calendar. When a note mentions a time like "next week" or "v pátek", it offers to set the reminder for you.
 
 <p align="center">
-  <img src="docs/send.png" alt="The send celebration asking to play" width="420">
-  &nbsp;
-  <img src="docs/game.png" alt="The typing game" width="420">
+  <img src="docs/notebook.png" alt="The Notebook with folders, reminders and notes" width="640"><br>
+  <sub>Folders on the left; reminders, notes and files for each person on the right.</sub>
 </p>
 
-**Tidy up.** Spots senders you never open, helps you unsubscribe, sweeps old promotions and sets up Gmail filters. It works through Gmail's own buttons and can do it for you. It never touches starred or important mail, or people in your notebook.
+### Writing coach
 
-**Writing coach.** A small pill in every compose window and inline reply catches common slips (missing apostrophes, "could of", a/an), reminds you what you planned to tell that person, and celebrates when you cover it. Its "More checks…" link offers an optional full grammar check, which only runs after you agree to send the text to LanguageTool.
+A small pill in every compose window and inline reply catches common slips (missing apostrophes, "could of", a/an) with one-click fixes, reminds you what you planned to tell that person, and celebrates when you cover it. Its "More checks…" link offers an optional full grammar check, which only runs after you agree to send the text to LanguageTool.
 
-**And more:** screenshots of a whole email (scroll and stitch, then crop), hiding the ads in Gmail's Promotions and Social tabs, notes from any selected text via right-click, and syncing your notebook and achievements to your other computers through Chrome sync.
+<p align="center">
+  <img src="docs/coach-annie.png" alt="The writing coach pill and its list of fixes, with Tom's contact card beside the email" width="640"><br>
+  <sub>Four fixes, including a follow-up Tom is still waiting for. His contact card sits next to the email.</sub>
+</p>
 
-Everything can be switched on or off from the extension's popup.
+### Tidy up
+
+Spots senders you never open, helps you unsubscribe, sweeps old promotions and sets up Gmail filters. It works through Gmail's own buttons and can do it for you. It never touches starred or important mail, or people in your notebook.
+
+### And more
+
+<table>
+  <tr>
+    <td valign="top" width="55%">
+      <ul>
+        <li><b>Screenshots</b> of a whole email: scroll and stitch, then crop.</li>
+        <li><b>No ads</b> in Gmail's Promotions and Social tabs.</li>
+        <li><b>Add as note</b> from any selected text, via right-click.</li>
+        <li><b>Sync</b> of your notebook and achievements to your other computers, through Chrome sync.</li>
+        <li><b>Achievements</b> for all of the above.</li>
+      </ul>
+      Everything can be switched on or off from the extension's popup.
+    </td>
+    <td align="center" valign="top" width="45%">
+      <img src="docs/screenshot-annie.png" alt="Annie asking what to capture" width="280"><br>
+      <sub>Annie's screenshot tool.</sub>
+    </td>
+  </tr>
+</table>
 
 ## Privacy
 
