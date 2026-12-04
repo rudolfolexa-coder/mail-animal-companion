@@ -1,0 +1,18 @@
+# Real browser profile used for local testing (contains a live, logged-in
+# Gmail session, cookies, etc. - never commit this)
+ud-mailcompanion-chrome-for-testing/
+
+# playwright-cli tooling artifacts (logs, snapshots, screenshots)
+.playwright/
+.playwright-cli/
+
+# Stray ad-hoc screenshots dropped in the repo root while testing
+# (the leading slash means this only matches root-level files, not
+# the real image assets that live in subfolders)
+/*.png
+
+# Packaged builds from package.sh
+dist/
+
+# macOS Finder folder settings
+.DS_Store

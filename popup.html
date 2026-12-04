@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mail Animal Companion</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="main-view">
+    <div class="accent-bar"></div>
+    <h1>Mail Animal Companion</h1>
+    <p class="subtitle">Pick a theme to celebrate every email you send.</p>
+    <div id="theme-list" class="theme-list"></div>
+    <label class="mute-row">
+      <input type="checkbox" id="mute-toggle">
+      <span>Mute sounds</span>
+    </label>
+    <label class="mute-row">
+      <input type="checkbox" id="drag-toggle">
+      <span>Let me move the bubble, dialog, and messages</span>
+    </label>
+    <details class="features" id="features">
+      <summary>Features</summary>
+      <label class="mute-row">
+        <input type="checkbox" data-setting="contactCard">
+        <span>Show a contact card while I write or read</span>
+      </label>
+      <label class="mute-row">
+        <input type="checkbox" data-setting="followUpBadge">
+        <span>Show due follow-ups on the bubble</span>
+      </label>
+      <label class="mute-row">
+        <input type="checkbox" data-setting="noiseTracker">
+        <span>Learn which senders I never open (stays in this browser)</span>
+      </label>
+      <label class="mute-row">
+        <input type="checkbox" data-setting="tidyNudge">
+        <span>Weekly tidy-up reminders</span>
+      </label>
+      <label class="mute-row">
+        <input type="checkbox" data-setting="writingCoach">
+        <span>Writing coach in compose windows</span>
+      </label>
+      <label class="mute-row">
+        <input type="checkbox" data-setting="hideGmailAds">
+        <span>Hide Gmail's ads (Promotions and Social tabs)</span>
+      </label>
+      <label class="mute-row">
+        <input type="checkbox" data-setting="miniGames">
+        <span>Now and then, offer a quick typing game after I send</span>
+      </label>
+      <label class="mute-row">
+        <input type="checkbox" data-setting="wanderingPet">
+        <span>Let my pet go for a walk now and then</span>
+      </label>
+      <label class="mute-row">
+        <input type="checkbox" data-setting="cloudGrammarConsent">
+        <span>Let "Full grammar check" send email text to LanguageTool</span>
+      </label>
+      <label class="mute-row setting-select">
+        <span>Countdown before "Do it for me"</span>
+        <select data-setting="autoCountdown">
+          <option value="3">3 s</option>
+          <option value="5">5 s</option>
+          <option value="10">10 s</option>
+        </select>
+      </label>
+      <p id="ai-status" class="ai-status">Checking on-device AI…</p>
+      <button id="forget-noise-btn" class="link-btn" type="button">Forget learned senders</button>
+      <p id="features-status" class="status"></p>
+    </details>
+    <div class="test-row">
+      <button id="test-send-btn" class="test-btn" type="button">Preview Send</button>
+      <button id="test-schedule-btn" class="test-btn test-btn-secondary" type="button">Preview Schedule</button>
+    </div>
+    <p id="status" class="status"></p>
+
+    <button id="achievements-link" class="achievements-link" type="button">
+      🏆 <span id="achievements-count">Achievements</span>
+    </button>
+  </div>
+
+  <div id="achievements-view" class="achievements-view" style="display: none;">
+    <button id="achievements-back-btn" class="achv-back-btn" type="button">← Back</button>
+    <div class="achv-overall">
+      <div class="achv-overall-bar"><div id="achv-overall-fill" class="achv-overall-fill"></div></div>
+      <p id="achv-overall-text" class="achv-overall-text"></p>
+    </div>
+    <div id="achv-rows"></div>
+    <button id="achv-reset-btn" class="achv-reset-btn" type="button">Reset achievements</button>
+  </div>
+
+  <script src="themes.js"></script>
+  <script src="achievements.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

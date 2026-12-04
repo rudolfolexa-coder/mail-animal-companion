@@ -1,0 +1,4117 @@
+.send-fx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mc-confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.send-fx-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: #F4F0E1;
+  color: #1f1f1f;
+  padding: 44px 26px 28px;
+  border-radius: 14px;
+  min-width: 300px;
+  max-width: min(380px, calc(100vw - 56px));
+  opacity: 0;
+  pointer-events: auto;
+  animation-name: send-fx-card-pop;
+  animation-timing-function: ease;
+  animation-fill-mode: forwards;
+  text-align: left;
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.85);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.send-fx-card:active {
+  cursor: grabbing;
+}
+
+.send-fx-card:hover {
+  animation-play-state: paused;
+}
+
+.send-fx-nameplate {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  max-width: calc(100% - 20px);
+  white-space: nowrap;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 4px solid #F4F0E1;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  color: #1f1f1f;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.mc-sprite {
+  position: relative;
+  display: inline-block;
+}
+
+.mc-sprite-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.09s linear;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mc-sprite-idle {
+  opacity: 1;
+}
+
+.send-fx-peek-window {
+  position: absolute;
+  bottom: 100%;
+  right: 12px;
+  width: 60px;
+  overflow: hidden;
+  animation: send-fx-peek-window 3.2s ease-in-out infinite;
+}
+
+.send-fx-peek-window svg,
+.send-fx-peek-window .mc-sprite {
+  display: block;
+  width: 60px;
+  height: 60px;
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.35));
+}
+
+/* 30x30 frames (sprites/splash/) at 2px per pixel, the bubble's pixel size. */
+.send-fx-peek-window .mc-sprite-layer {
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+
+@keyframes send-fx-peek-window {
+  0%, 40% { height: 22px; }
+  55%, 75% { height: 38px; }
+  100% { height: 22px; }
+}
+
+.send-fx-message {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.9;
+  text-align: left;
+}
+
+.send-fx-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 2px;
+  background: #1f1f1f;
+  vertical-align: -0.15em;
+  animation: send-fx-cursor-blink 0.9s steps(1) infinite;
+}
+
+/* --- Out for a walk (content.js: initWanderingPet) --- */
+.mc-walker {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 94px;   /* WALK frame 47 x 34 at 2px per pixel */
+  height: 68px;
+  background-repeat: no-repeat;
+  background-size: 470px 204px;
+  image-rendering: pixelated;
+  filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, 0.25));
+  z-index: 2147483645;   /* just under the bubble, so it hops out from behind it */
+  cursor: pointer;
+  transform-origin: 50% 100%;
+}
+
+/* A little squash on landing (transform is free - position and facing use
+   the separate translate/scale properties). */
+.mc-walker.mc-walker-land {
+  animation: mc-walker-land 0.24s steps(3) 1;
+}
+
+@keyframes mc-walker-land {
+  0% { transform: scale(1.1, 0.86); }
+  60% { transform: scale(0.96, 1.05); }
+  100% { transform: none; }
+}
+
+.mc-walker.mc-walker-hop {
+  animation: mc-walker-hop 0.4s steps(4) 1;
+}
+
+@keyframes mc-walker-hop {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -10px; }
+}
+
+.mc-walker-zzz {
+  display: none;
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  color: #1f1f1f;
+  /* undo the walker's mirror so the z never reads backwards */
+  scale: inherit;
+  pointer-events: none;
+}
+
+.mc-walker.mc-walker-sleeping .mc-walker-zzz {
+  display: block;
+  animation: mc-zzz-float 2.4s ease-in-out infinite;
+}
+
+/* While the pet is out, the bubble shows paw prints instead (both fade). */
+.mc-btn-away {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.mc-btn-away svg {
+  display: block;
+  opacity: 0.75;
+}
+
+.mc-companion-btn.mc-pet-out .mc-btn-away {
+  opacity: 1;
+  transition-delay: 0.15s;
+}
+
+.mc-companion-btn.mc-pet-out .mc-companion-btn-inner > .mc-sprite {
+  opacity: 0;
+}
+
+.mc-companion-btn.mc-pet-out .mc-zzz {
+  visibility: hidden;
+}
+
+/* ...and the pet pops back up when it hops in. */
+.mc-companion-btn.mc-pet-back .mc-companion-btn-inner > .mc-sprite {
+  animation: mc-pet-back 0.45s ease-out;
+}
+
+@keyframes mc-pet-back {
+  0% { transform: translateY(8px) scale(0.7); }
+  60% { transform: translateY(-2px) scale(1.08); }
+  100% { transform: none; }
+}
+
+/* --- Mini game after sending (content.js: "Mini game after sending") --- */
+.mc-game-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mc-game-stat {
+  padding: 8px 10px;
+  border: 3px solid #1f1f1f;
+  background: #fff;
+}
+
+.mc-game-stat span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 9px;
+  color: #6b6b6b;
+}
+
+.mc-game-stat b {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  font-weight: normal;
+}
+
+.mc-game-stats-empty {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@keyframes send-fx-card-out {
+  to { opacity: 0; translate: 0 -6px; }
+}
+
+.send-fx-card-game {
+  width: 440px;
+  max-width: min(440px, calc(100vw - 56px));
+}
+
+.send-fx-game-offer,
+.send-fx-game {
+  margin-top: 14px;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  cursor: default;
+}
+
+.send-fx-game-ask {
+  margin: 0 0 12px;
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+.send-fx-game-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.send-fx-game-btn {
+  padding: 9px 12px;
+  border: 3px solid #1f1f1f;
+  border-radius: 0;
+  background: #F4F0E1;
+  color: #1f1f1f;
+  font-family: inherit;
+  font-size: 9px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.send-fx-game-btn.send-fx-game-yes {
+  background: #7CCB8F;
+}
+
+.send-fx-game-btn:hover {
+  translate: 0 -1px;
+}
+
+.send-fx-game-btn:active {
+  translate: 1px 1px;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.send-fx-game-btn:focus-visible {
+  outline: 3px solid #7FB2E5;
+  outline-offset: 2px;
+}
+
+.send-fx-game-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 9px;
+}
+
+.send-fx-game-hp {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.send-fx-game-hp svg {
+  display: block;
+}
+
+.send-fx-game-rows {
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 10px;
+  line-height: 1.9;
+}
+
+.send-fx-game-rows li {
+  position: relative;
+  padding: 4px 0 4px 18px;
+  overflow-wrap: anywhere;
+}
+
+.send-fx-game-rows li.is-current::before {
+  content: '\25B6';
+  position: absolute;
+  left: 0;
+  font-size: 9px;
+}
+
+.send-fx-game-rows li.is-locked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8E939B;
+}
+
+.send-fx-game-rows li.is-locked svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.send-fx-game-rows li.is-done {
+  color: #3E8E57;
+  text-decoration: line-through;
+}
+
+/* Prefixed class names: Gmail's page CSS styles short ones like .next. */
+.send-fx-game-rows li span {
+  display: inline;
+  float: none;
+  margin: 0;
+  padding: 0;
+}
+.send-fx-game-rows .mcg-ok { color: #3E8E57; }
+.send-fx-game-rows .mcg-bad { color: #fff; background: #D9534F; }
+.send-fx-game-rows .mcg-next { box-shadow: inset 0 -3px 0 #1f1f1f; }
+
+.send-fx-game-timer {
+  height: 8px;
+  margin-bottom: 10px;
+  border: 2px solid #1f1f1f;
+  background: #fff;
+}
+
+.send-fx-game-timer span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #7CCB8F;
+}
+
+.send-fx-game.is-hurry .send-fx-game-timer span {
+  background: #D9534F;
+}
+
+.send-fx-game-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 10px;
+  border: 3px solid #1f1f1f;
+  border-radius: 0;
+  background: #fff;
+  color: #1f1f1f;
+  font-family: inherit;
+  font-size: 10px;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.send-fx-game-input:focus {
+  box-shadow: 0 0 0 3px #7FB2E5;
+}
+
+.send-fx-game-hint {
+  margin: 8px 0 0;
+  font-size: 7px;
+  color: #6b6b6b;
+}
+
+.send-fx-game.is-hit {
+  animation: send-fx-game-shake 0.32s steps(2) 1;
+}
+
+@keyframes send-fx-game-shake {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -4px 0; }
+  50% { translate: 4px 0; }
+  75% { translate: -2px 0; }
+}
+
+.send-fx-game-result {
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+
+.send-fx-game-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.send-fx-game-stat {
+  padding: 8px;
+  border: 3px solid #1f1f1f;
+  background: #fff;
+}
+
+.send-fx-game-stat span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 7px;
+  color: #6b6b6b;
+}
+
+.send-fx-game-stat b {
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.send-fx-game-best {
+  margin: 0 0 12px;
+  font-size: 9px;
+  color: #C9822B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send-fx-game.is-hit { animation: none; }
+}
+
+@keyframes send-fx-cursor-blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+@keyframes send-fx-card-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) translateY(-10px) scale(0.85); }
+  12% { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(1); }
+  78% { opacity: 1; transform: translate(-50%, -50%) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translateY(-6px) scale(0.95); }
+}
+
+.mc-achv-toast {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #F4F0E1;
+  color: #1f1f1f;
+  border: 3px solid #1f1f1f;
+  border-radius: 12px;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+  padding: 12px 16px;
+  max-width: min(320px, calc(100vw - 48px));
+  pointer-events: auto;
+  opacity: 0;
+  animation-name: mc-achv-toast-pop;
+  animation-timing-function: ease;
+  animation-fill-mode: forwards;
+}
+
+.mc-achv-toast:hover {
+  animation-play-state: paused;
+}
+
+.mc-achv-toast-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 3px solid #1f1f1f;
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  animation: mc-achv-icon-bounce 0.6s ease-in-out 1;
+}
+
+.mc-achv-toast-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.mc-achv-toast-body {
+  min-width: 0;
+}
+
+.mc-achv-toast-label {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 8px;
+  letter-spacing: 0.5px;
+  color: #b8860b;
+  margin: 0 0 4px;
+}
+
+.mc-achv-toast-name {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  margin: 0 0 4px;
+}
+
+.mc-achv-toast-desc {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #5f6368;
+}
+
+@keyframes mc-achv-toast-pop {
+  0% { opacity: 0; transform: translateX(-30px) scale(0.85); }
+  8% { opacity: 1; transform: translateX(0) scale(1.05); }
+  14% { transform: translateX(0) scale(1); }
+  88% { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(-20px) scale(0.92); }
+}
+
+@keyframes mc-achv-icon-bounce {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.3) rotate(-10deg); }
+  55% { transform: scale(1.05) rotate(8deg); }
+  75% { transform: scale(1.15) rotate(-4deg); }
+}
+
+.mc-companion-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 56px;
+  height: 56px;
+  /* A stepped "pixel circle" on a 2px grid - the same pixel size as the
+     bubble's 28x28 sprites (sprites/bubble/), so ring and pet read as one
+     piece of pixel art. The 4px (two-pixel) transparent border holds the
+     ring, which ::before paints as a dark disc; the inner wrapper is the
+     gradient disc on top. The shadow is a drop-shadow so it follows the steps. */
+  border: 4px solid transparent;
+  background: none;
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.35));
+  cursor: grab;
+  z-index: 2147483647;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: filter 0.2s ease;
+  animation: mc-btn-idle 3.2s ease-in-out infinite;
+}
+
+.mc-companion-btn::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  background: #1f1f1f;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M12 0h8v1h-8zM9 1h14v1h-14zM7 2h18v1h-18zM6 3h20v1h-20zM5 4h22v1h-22zM4 5h24v1h-24zM3 6h26v1h-26zM2 7h28v1h-28zM2 8h28v1h-28zM1 9h30v1h-30zM1 10h30v1h-30zM1 11h30v1h-30zM0 12h32v1h-32zM0 13h32v1h-32zM0 14h32v1h-32zM0 15h32v1h-32zM0 16h32v1h-32zM0 17h32v1h-32zM0 18h32v1h-32zM0 19h32v1h-32zM1 20h30v1h-30zM1 21h30v1h-30zM1 22h30v1h-30zM2 23h28v1h-28zM2 24h28v1h-28zM3 25h26v1h-26zM4 26h24v1h-24zM5 27h22v1h-22zM6 28h20v1h-20zM7 29h18v1h-18zM9 30h14v1h-14zM12 31h8v1h-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M12 0h8v1h-8zM9 1h14v1h-14zM7 2h18v1h-18zM6 3h20v1h-20zM5 4h22v1h-22zM4 5h24v1h-24zM3 6h26v1h-26zM2 7h28v1h-28zM2 8h28v1h-28zM1 9h30v1h-30zM1 10h30v1h-30zM1 11h30v1h-30zM0 12h32v1h-32zM0 13h32v1h-32zM0 14h32v1h-32zM0 15h32v1h-32zM0 16h32v1h-32zM0 17h32v1h-32zM0 18h32v1h-32zM0 19h32v1h-32zM1 20h30v1h-30zM1 21h30v1h-30zM1 22h30v1h-30zM2 23h28v1h-28zM2 24h28v1h-28zM3 25h26v1h-26zM4 26h24v1h-24zM5 27h22v1h-22zM6 28h20v1h-20zM7 29h18v1h-18zM9 30h14v1h-14zM12 31h8v1h-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* --mc-zoom-fix (set from JS, keyed off devicePixelRatio) counters the
+   browser's page zoom so the bubble stays a constant physical size on
+   screen instead of growing/shrinking with everything else when the user
+   zooms the page in or out. */
+@keyframes mc-btn-idle {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(var(--mc-zoom-fix, 1)); }
+  /* No tilt: rotating the stepped pixel edge would smear it. */
+  50% { transform: translateY(-4px) rotate(0deg) scale(var(--mc-zoom-fix, 1)); }
+}
+
+@keyframes mc-btn-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.mc-companion-btn:hover {
+  filter: drop-shadow(5px 5px 0 rgba(0, 0, 0, 0.35));
+}
+
+.mc-companion-btn:active {
+  cursor: grabbing;
+}
+
+/* The gradient disc the pet sits in. On hover the pet zooms in a little,
+   anchored at its chin (transform-origin bottom) so it only grows up and
+   outwards and the disc's background never shows under it, and the whole
+   bubble hops one pixel via the `translate` property (see the compose-dodge
+   rules), which doesn't fight the idle bounce's `transform`. */
+.mc-companion-btn-inner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(120deg, var(--mc-btn-color-a, #F5B3FF), var(--mc-btn-color-b, #ffffff), var(--mc-btn-color-a, #F5B3FF));
+  background-size: 200% 200%;
+  animation: mc-btn-gradient 6s ease-in-out infinite;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h8v1h-8zM8 1h12v1h-12zM6 2h16v1h-16zM5 3h18v1h-18zM4 4h20v1h-20zM3 5h22v1h-22zM2 6h24v1h-24zM2 7h24v1h-24zM1 8h26v1h-26zM1 9h26v1h-26zM0 10h28v1h-28zM0 11h28v1h-28zM0 12h28v1h-28zM0 13h28v1h-28zM0 14h28v1h-28zM0 15h28v1h-28zM0 16h28v1h-28zM0 17h28v1h-28zM1 18h26v1h-26zM1 19h26v1h-26zM2 20h24v1h-24zM2 21h24v1h-24zM3 22h22v1h-22zM4 23h20v1h-20zM5 24h18v1h-18zM6 25h16v1h-16zM8 26h12v1h-12zM10 27h8v1h-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h8v1h-8zM8 1h12v1h-12zM6 2h16v1h-16zM5 3h18v1h-18zM4 4h20v1h-20zM3 5h22v1h-22zM2 6h24v1h-24zM2 7h24v1h-24zM1 8h26v1h-26zM1 9h26v1h-26zM0 10h28v1h-28zM0 11h28v1h-28zM0 12h28v1h-28zM0 13h28v1h-28zM0 14h28v1h-28zM0 15h28v1h-28zM0 16h28v1h-28zM0 17h28v1h-28zM1 18h26v1h-26zM1 19h26v1h-26zM2 20h24v1h-24zM2 21h24v1h-24zM3 22h22v1h-22zM4 23h20v1h-20zM5 24h18v1h-18zM6 25h16v1h-16zM8 26h12v1h-12zM10 27h8v1h-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.mc-companion-btn .mc-companion-btn-inner > .mc-sprite {
+  transform-origin: 50% 100%;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+.mc-companion-btn:hover .mc-companion-btn-inner > .mc-sprite {
+  transform: scale(1.1);
+}
+
+.mc-companion-btn.sleeping {
+  animation: mc-btn-sleep 4s ease-in-out infinite;
+}
+
+@keyframes mc-btn-sleep {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(var(--mc-zoom-fix, 1)); }
+  50% { transform: translateY(-2px) rotate(0deg) scale(var(--mc-zoom-fix, 1)); }
+}
+
+.mc-zzz {
+  display: none;
+  position: absolute;
+  top: -16px;
+  right: -8px;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.mc-companion-btn.sleeping .mc-zzz {
+  display: block;
+  animation: mc-zzz-float 2.4s ease-in-out infinite;
+}
+
+@keyframes mc-zzz-float {
+  0%, 100% { opacity: 0; transform: translateY(4px); }
+  50% { opacity: 1; transform: translateY(-6px); }
+}
+
+/* One-shot pop-and-fade shown by wakeUp() in content.js when the companion
+   is actually roused from sleep - alternates between an angry and a fond
+   pixel-art icon each time (matching the sprite's own expression, see
+   playReaction() in themes.js), and .mc-reaction-show is added and
+   removed (on animationend) by JS so it can retrigger on every wake-up. */
+.mc-reaction {
+  display: none;
+  position: absolute;
+  top: -18px;
+  left: -8px;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mc-reaction img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mc-reaction.mc-reaction-show {
+  display: block;
+  animation: mc-reaction-pop 1.3s ease-out;
+}
+
+@keyframes mc-reaction-pop {
+  0% { opacity: 0; transform: scale(0.3) translateY(4px); }
+  15% { opacity: 1; transform: scale(1.3) translateY(-4px); }
+  30% { opacity: 1; transform: scale(1) translateY(-2px); }
+  75% { opacity: 1; transform: scale(1) translateY(-2px); }
+  100% { opacity: 0; transform: scale(0.9) translateY(-12px); }
+}
+
+/* Hearts that float up when the companion is petted (onPetted in content.js). */
+.mc-pet-heart {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  opacity: 0;
+  pointer-events: none;
+  animation: mc-pet-heart-float 1.4s ease-out forwards;
+}
+
+.mc-pet-heart img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+@keyframes mc-pet-heart-float {
+  0% { opacity: 0; transform: translate(0, 6px) scale(0.4); }
+  20% { opacity: 1; transform: translate(calc(var(--mc-heart-x) * 0.4), -8px) scale(1.15); }
+  100% { opacity: 0; transform: translate(var(--mc-heart-x), -46px) scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-pet-heart { animation-duration: 0.9s; }
+  @keyframes mc-pet-heart-float {
+    0% { opacity: 0; transform: translate(var(--mc-heart-x), -18px); }
+    25%, 75% { opacity: 1; transform: translate(var(--mc-heart-x), -18px); }
+    100% { opacity: 0; transform: translate(var(--mc-heart-x), -18px); }
+  }
+}
+
+.mc-companion-btn svg {
+  width: 72%;
+  height: 72%;
+}
+
+.mc-companion-btn .mc-sprite {
+  width: 100%;
+  height: 100%;
+}
+
+/* The bubble uses its own 28x28 frames (sprites/bubble/, made from the
+   full-size art already cropped to the circle), drawn at 2px per pixel. */
+.mc-companion-btn .mc-sprite-layer {
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+
+.mc-companion-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 2147483646;
+}
+
+#mc-compose-spotlight {
+  display: none;
+  position: fixed;
+  border-radius: 10px;
+  outline: 3px solid #1f1f1f;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  z-index: 2147483646;
+  transition: top 0.15s ease, left 0.15s ease, width 0.15s ease, height 0.15s ease;
+}
+
+.mc-companion-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  /* Matches --mc-zoom-fix on .mc-companion-btn (see content.js) so the
+     dialog stays the same physical size as the bubble across page zoom. */
+  transform: translate(-50%, -50%) scale(var(--mc-zoom-fix, 1));
+  width: 460px;
+  max-width: min(460px, calc(100vw - 48px));
+  max-height: min(560px, calc(100vh - 48px));
+  background: #F4F0E1;
+  border: 4px solid #1f1f1f;
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px #F4F0E1, 0 0 0 6px #1f1f1f, 10px 10px 0 rgba(0, 0, 0, 0.55);
+  z-index: 2147483647;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #1f1f1f;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mc-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 3px solid #1f1f1f;
+  background: var(--mc-accent, rgba(0, 0, 0, 0.05));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mc-dialog-header.mc-dragging {
+  cursor: grabbing;
+}
+
+.mc-dialog-name {
+  font-size: 12px;
+  color: var(--mc-accent-text, #1f1f1f);
+}
+
+.mc-dialog-close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--mc-accent-text, #1f1f1f);
+  line-height: 1;
+  padding: 0;
+}
+
+.mc-dialog-body {
+  padding: 20px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.mc-greeting {
+  margin: 0 0 12px;
+  min-height: 18px;
+}
+
+.mc-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  color: #1f1f1f;
+  cursor: pointer;
+  outline: none;
+}
+
+
+.mc-choice-arrow {
+  display: inline-block;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  color: var(--mc-accent, #1a73e8);
+}
+
+.mc-option-btn:hover .mc-choice-arrow,
+.mc-option-btn:focus .mc-choice-arrow,
+.mc-back-btn:hover .mc-choice-arrow,
+.mc-back-btn:focus .mc-choice-arrow {
+  opacity: 1;
+  transform: translateX(0);
+  animation: mc-choice-arrow-bob 0.6s ease-in-out infinite;
+}
+
+@keyframes mc-choice-arrow-bob {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+.mc-option-btn:hover .mc-choice-label,
+.mc-option-btn:focus .mc-choice-label,
+.mc-back-btn:hover .mc-choice-label,
+.mc-back-btn:focus .mc-choice-label {
+  color: var(--mc-accent, #1a73e8);
+}
+
+/* Pixel-art icons from pixelIcon() (themes.js) that replaced the emoji in
+   the dialog's buttons - sit inline before the label text. */
+.mc-pixel-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -3px;
+  margin-right: 8px;
+  image-rendering: pixelated;
+}
+
+.mc-choice-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Icon-only buttons (edit name, delete note) - no trailing label to space from. */
+.mc-contact-edit-name .mc-pixel-icon,
+.mc-note-delete .mc-pixel-icon {
+  margin-right: 0;
+  vertical-align: middle;
+}
+
+.mc-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  background: none;
+  border: none;
+  color: #5f6368;
+  font-size: 9px;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+  outline: none;
+}
+
+.mc-back-btn[hidden] {
+  display: none;
+}
+
+.mc-text-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+}
+
+.mc-submit-btn {
+  width: 100%;
+  padding: 10px 8px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: var(--mc-accent, #1a73e8);
+  color: var(--mc-accent-text, #1f1f1f);
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mc-save-row {
+  display: flex;
+  align-items: stretch;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+  margin-bottom: 8px;
+}
+
+.mc-filename-input {
+  flex: 1;
+  margin-bottom: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.mc-filename-ext {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-left: 2px solid #1f1f1f;
+  background: rgba(0, 0, 0, 0.06);
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  color: #1f1f1f;
+}
+
+.mc-save-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mc-save-actions .mc-submit-btn {
+  flex: 1;
+}
+
+.mc-discard-btn,
+.mc-crop-btn {
+  flex: 1;
+  padding: 10px 8px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: #fff;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mc-discard-btn:hover,
+.mc-crop-btn:hover {
+  background: #f0ede0;
+}
+
+.mc-status {
+  color: #5f6368;
+  font-size: 11px;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.7;
+}
+
+.mc-response {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.mc-grammar-summary {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  margin: 0 0 12px;
+}
+
+.mc-grammar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mc-grammar-issue {
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.mc-grammar-category {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--mc-accent, #1a73e8);
+  margin-bottom: 6px;
+}
+
+.mc-grammar-context {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #444;
+  margin-bottom: 6px;
+}
+
+.mc-grammar-context mark {
+  background: #ffe0a3;
+  color: #1f1f1f;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.mc-grammar-message {
+  font-size: 11px;
+  color: #5f6368;
+  line-height: 1.4;
+}
+
+.mc-grammar-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mc-grammar-chip {
+  font-family: inherit;
+  font-size: 11px;
+  background: #eef7ff;
+  border: 1px solid #1f1f1f;
+  border-radius: 12px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.mc-grammar-chip:hover:not(:disabled) {
+  background: #d9edff;
+}
+
+.mc-grammar-chip:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.mc-grammar-issue.applied {
+  opacity: 0.65;
+}
+
+.mc-grammar-issue.applied .mc-grammar-message {
+  color: #1a7a3c;
+  font-weight: 600;
+}
+
+.mc-screenshot-preview {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 340px;
+  object-fit: contain;
+  margin-bottom: 10px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: #fff;
+  cursor: zoom-in;
+}
+
+.mc-download-status {
+  margin: 8px 0 0;
+  font-size: 8px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #5f6368;
+  text-align: center;
+}
+
+.mc-lightbox {
+  width: auto;
+  max-width: min(92vw, 900px);
+  max-height: 92vh;
+}
+
+.mc-lightbox-body {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  background: #1f1f1f;
+}
+
+.mc-lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(92vh - 70px);
+}
+
+.mc-crop-stage {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.mc-crop-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.mc-crop-rect {
+  position: absolute;
+  border: 2px solid var(--mc-accent, #1a73e8);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  cursor: move;
+  touch-action: none;
+}
+
+.mc-crop-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 2px solid #1f1f1f;
+  border-radius: 3px;
+  touch-action: none;
+}
+
+.mc-crop-handle[data-corner="nw"] { top: -8px; left: -8px; cursor: nwse-resize; }
+.mc-crop-handle[data-corner="ne"] { top: -8px; right: -8px; cursor: nesw-resize; }
+.mc-crop-handle[data-corner="sw"] { bottom: -8px; left: -8px; cursor: nesw-resize; }
+.mc-crop-handle[data-corner="se"] { bottom: -8px; right: -8px; cursor: nwse-resize; }
+
+.mc-crop-actions {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #1f1f1f;
+}
+
+/* Same specificity as the UA [hidden]{display:none} rule, so without this
+   override the plain display:flex above wins the tie and the action bar
+   stays visible even when .hidden is set (e.g. just viewing a screenshot,
+   not cropping it). */
+.mc-crop-actions[hidden] {
+  display: none;
+}
+
+.mc-crop-actions .mc-submit-btn,
+.mc-crop-actions .mc-discard-btn {
+  flex: 1;
+}
+
+.mc-achv-sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #F4F0E1;
+  padding-top: 2px;
+  margin: -2px 0 16px;
+  border-bottom: 2px solid rgba(31, 31, 31, 0.15);
+  /* Solid shadow reaching up over the dialog's own top padding, so no
+     scrolled row can ever peek through above the sticky header. */
+  box-shadow: 0 -20px 0 0 #F4F0E1;
+}
+
+.mc-achv-back-top {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.mc-achv-overall {
+  margin-bottom: 16px;
+}
+
+.mc-achv-overall-bar {
+  height: 10px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.mc-achv-overall-fill {
+  height: 100%;
+  background: var(--mc-accent, #1a73e8);
+}
+
+.mc-achv-overall-text {
+  margin: 6px 0 0;
+  font-size: 10px;
+  text-align: center;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #5f6368;
+}
+
+.mc-achv-category h4 {
+  font-size: 10px;
+  margin: 16px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #5f6368;
+}
+
+.mc-achv-category:first-of-type h4 {
+  margin-top: 0;
+}
+
+.mc-achv-row {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.mc-achv-row:last-child {
+  border-bottom: none;
+}
+
+.mc-achv-row-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  opacity: 0.5;
+  filter: grayscale(0.5);
+}
+
+.mc-achv-row-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.mc-achv-row.unlocked .mc-achv-row-icon {
+  opacity: 1;
+  filter: none;
+}
+
+.mc-achv-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.mc-achv-row-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mc-achv-row.unlocked .mc-achv-row-name {
+  color: var(--mc-accent, #1a73e8);
+}
+
+.mc-achv-row-desc {
+  font-size: 11px;
+  color: #5f6368;
+  margin: 2px 0 6px;
+  line-height: 1.4;
+}
+
+.mc-achv-row-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.mc-achv-row-fill {
+  height: 100%;
+  background: var(--mc-accent, #1a73e8);
+}
+
+.mc-achv-row-progress {
+  font-size: 10px;
+  color: #5f6368;
+  margin-top: 3px;
+}
+
+.mc-note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mc-note-list[hidden] {
+  display: none;
+}
+
+/* One-shot confirmation shown by showQuickToast() in content.js after the
+   right-click "Add as note" context menu item (owned by background.js)
+   saves a highlighted selection - removes itself on animationend. */
+.mc-note-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 2147483647;
+  padding: 10px 14px;
+  max-width: min(320px, calc(100vw - 48px));
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #F4F0E1;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  animation: mc-note-toast-pop 2.2s ease forwards;
+}
+
+@keyframes mc-note-toast-pop {
+  0% { opacity: 0; transform: translateY(6px); }
+  10% { opacity: 1; transform: translateY(0); }
+  85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+
+.mc-notes-overview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mc-notes-search {
+  margin-bottom: 10px;
+}
+
+.mc-notes-sort-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #5f6368;
+  margin-bottom: 14px;
+}
+
+.mc-notes-sort {
+  font-family: inherit;
+  font-size: 11px;
+  padding: 4px;
+  border: 2px solid #1f1f1f;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.mc-note-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  outline: none;
+}
+
+.mc-note-contact-row:hover,
+.mc-note-contact-row:focus {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.mc-note-contact-chevron {
+  margin-left: auto;
+  color: var(--mc-accent, #1a73e8);
+  font-size: 16px;
+  transition: transform 0.15s ease;
+}
+
+.mc-note-contact-row:hover .mc-note-contact-chevron,
+.mc-note-contact-row:focus .mc-note-contact-chevron {
+  transform: translateX(3px);
+}
+
+.mc-note-contact-heading-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mc-note-contact-name {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  word-break: break-word;
+}
+
+.mc-note-contact-company {
+  font-size: 10px;
+  color: var(--mc-accent, #1a73e8);
+  margin-top: 2px;
+}
+
+.mc-note-contact-count {
+  color: #5f6368;
+  font-size: 9px;
+  margin-top: 2px;
+}
+
+.mc-all-notes-link + .mc-back-btn {
+  margin-top: 16px;
+}
+
+.mc-note-card {
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px;
+}
+
+.mc-note-text {
+  margin: 0 0 8px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mc-note-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mc-note-date {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  color: #5f6368;
+}
+
+.mc-note-delete {
+  background: none;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 4px;
+  opacity: 0.6;
+}
+
+.mc-note-delete:hover {
+  opacity: 1;
+}
+
+.mc-note-compose {
+  margin-top: 4px;
+}
+
+.mc-note-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.mc-note-compose-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mc-note-compose-actions .mc-submit-btn {
+  flex: 2;
+}
+
+.mc-note-compose-actions .mc-discard-btn {
+  flex: 1;
+}
+
+.mc-note-taking {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 3px solid #1f1f1f;
+  border-radius: 10px;
+  background: #F4F0E1;
+  padding: 14px;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.mc-note-taking-label {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.mc-note-taking-dots span {
+  opacity: 0.2;
+  animation: mc-note-dot-pulse 1.2s ease-in-out infinite;
+}
+
+.mc-note-taking-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.mc-note-taking-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes mc-note-dot-pulse {
+  0%, 80%, 100% { opacity: 0.2; }
+  40% { opacity: 1; }
+}
+
+.mc-quill-canvas {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 50px;
+  height: auto;
+  aspect-ratio: 612 / 528;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+}
+
+/* ---- Avatars ---- */
+
+.mc-avatar {
+  display: block;
+  border-radius: 50%;
+  border: 2px solid #1f1f1f;
+  object-fit: cover;
+  background: #fff;
+}
+
+.mc-avatar-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mc-avatar-pixel {
+  overflow: hidden;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.mc-avatar-pixel svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Contact header (Notes view) ---- */
+
+.mc-contact-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.mc-contact-avatar-btn {
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.mc-contact-avatar-btn:hover {
+  outline: 2px solid var(--mc-accent, #1a73e8);
+  outline-offset: 2px;
+}
+
+.mc-contact-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.mc-contact-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mc-contact-name {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  word-break: break-word;
+}
+
+.mc-contact-edit-name {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0;
+  opacity: 0.6;
+}
+
+.mc-contact-edit-name:hover {
+  opacity: 1;
+}
+
+.mc-contact-name-input {
+  flex: 1;
+  margin-bottom: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.mc-contact-name-row .mc-submit-btn {
+  width: auto;
+  flex-shrink: 0;
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+.mc-contact-company {
+  font-size: 11px;
+  color: var(--mc-accent, #1a73e8);
+  margin-top: 2px;
+}
+
+.mc-contact-email {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  color: #5f6368;
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+/* ---- Avatar picker ---- */
+
+.mc-avatar-picker-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.mc-avatar-tab {
+  flex: 1;
+  padding: 8px 4px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: #fff;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.mc-avatar-tab.active {
+  background: var(--mc-accent, #1a73e8);
+  color: var(--mc-accent-text, #1f1f1f);
+}
+
+.mc-avatar-preview {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.mc-avatar-tab-panel .mc-avatar-file-input {
+  display: block;
+  margin: 0 auto 12px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+}
+
+.mc-avatar-close {
+  margin-top: 10px;
+}
+
+/* ---------------------------------------------------------------------
+   Mini CRM (content.js renderCrmView / renderCrmContactView). Rows, cards,
+   inputs and the contact header reuse the notes styles above.
+   --------------------------------------------------------------------- */
+.mc-crm-due-badge {
+  display: inline-block;
+  min-width: 16px;
+  margin-left: 8px;
+  padding: 2px 4px;
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #D9534F;
+  color: #fff;
+  font-size: 8px;
+  line-height: 1.2;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.mc-crm-summary,
+.mc-crm-last-contact {
+  margin: 0 0 10px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #5f6368;
+}
+
+.mc-crm-summary-due {
+  color: #c0392b;
+  font-weight: 700;
+}
+
+.mc-crm-add-current {
+  margin-bottom: 12px;
+}
+
+.mc-crm-stage-filters,
+.mc-crm-quick-dates,
+.mc-crm-type-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.mc-crm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 2px solid #1f1f1f;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f1f1f;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.mc-crm-chip:hover {
+  background: #f0ede0;
+}
+
+.mc-crm-chip.active {
+  background: var(--mc-accent, #1a73e8);
+  color: var(--mc-accent-text, #1f1f1f);
+}
+
+.mc-crm-dot {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #1f1f1f;
+}
+
+.mc-crm-list {
+  margin-bottom: 10px;
+}
+
+.mc-crm-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mc-crm-stage-badge {
+  padding: 1px 6px;
+  border: 1px solid #1f1f1f;
+  border-radius: 4px;
+  color: #1f1f1f;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+}
+
+.mc-crm-follow {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  color: #5f6368;
+}
+
+.mc-crm-follow-overdue {
+  color: #c0392b;
+  font-weight: 700;
+}
+
+.mc-crm-follow-today {
+  color: #b8860b;
+  font-weight: 700;
+}
+
+.mc-crm-manual {
+  margin-top: 4px;
+}
+
+.mc-crm-error {
+  margin: 0 0 8px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #c0392b;
+}
+
+.mc-crm-add-manual {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.mc-crm-detail {
+  margin-top: 12px;
+}
+
+.mc-crm-fields {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.mc-crm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  font-size: 9px;
+  color: #5f6368;
+}
+
+.mc-crm-field select,
+.mc-crm-field input {
+  width: 100%;
+  box-sizing: border-box;
+  color: #1f1f1f;
+}
+
+.mc-crm-follow-hint {
+  margin: 0 0 8px;
+  min-height: 1em;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+}
+
+.mc-crm-section-title {
+  font-size: 10px;
+  margin: 14px 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #5f6368;
+}
+
+.mc-crm-log-btn {
+  margin-bottom: 10px;
+}
+
+.mc-crm-log-form {
+  margin-bottom: 10px;
+}
+
+.mc-crm-activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-crm-activity-head {
+  margin-bottom: 6px;
+}
+
+.mc-crm-activity-type {
+  font-size: 9px;
+  color: var(--mc-accent, #1a73e8);
+  text-transform: uppercase;
+}
+
+.mc-crm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.mc-crm-remove-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #5f6368;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mc-crm-remove-btn:hover,
+.mc-crm-remove-btn.armed {
+  color: #c0392b;
+}
+
+/* --- CRM: bigger two-pane window -------------------------------------
+   content.js setDialogWide() adds .mc-dialog-wide while the CRM is open;
+   the list lives in a left sidebar, the selected contact on the right,
+   each scrolling on its own. Falls back to one stacked column on small
+   viewports. */
+.mc-companion-dialog.mc-dialog-wide {
+  width: 880px;
+  max-width: min(880px, calc(100vw - 48px));
+  height: min(660px, calc(100vh - 48px));
+  max-height: min(660px, calc(100vh - 48px));
+}
+
+.mc-dialog-wide .mc-dialog-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+}
+
+.mc-dialog-wide .mc-dialog-body > .mc-status {
+  padding: 20px;
+}
+
+.mc-crm-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.mc-crm-sidebar {
+  overflow-y: auto;
+  padding: 16px;
+  border-right: 3px solid #1f1f1f;
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.mc-crm-main {
+  overflow-y: auto;
+  padding: 20px 24px;
+  min-width: 0;
+}
+
+.mc-crm-current {
+  margin-bottom: 12px;
+}
+
+.mc-crm-current[hidden] {
+  display: none;
+}
+
+.mc-crm-row.selected {
+  background: #fff;
+  outline: 3px solid var(--mc-accent, #1a73e8);
+  outline-offset: -1px;
+  box-shadow: 3px 3px 0 #1f1f1f;
+}
+
+.mc-crm-sidebar-nav {
+  margin-top: 4px;
+}
+
+.mc-crm-detail {
+  margin-top: 14px;
+}
+
+.mc-crm-deal {
+  padding: 12px;
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mc-crm-fields {
+  max-width: 460px;
+}
+
+.mc-crm-quick-dates {
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.mc-crm-quick-dates .mc-crm-follow-hint {
+  margin: 0 0 0 4px;
+  min-height: 0;
+}
+
+.mc-crm-deal .mc-crm-last-contact {
+  margin: 6px 0 0;
+}
+
+.mc-crm-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.mc-crm-section-title {
+  display: flex;
+  align-items: center;
+}
+
+.mc-crm-section-title .mc-pixel-icon {
+  margin-right: 6px;
+}
+
+.mc-crm-col .mc-add-note-btn,
+.mc-crm-col .mc-crm-log-btn {
+  margin-bottom: 10px;
+}
+
+.mc-crm-footer {
+  justify-content: flex-end;
+}
+
+.mc-crm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 300px;
+  text-align: center;
+  gap: 4px;
+}
+
+.mc-crm-empty .mc-pixel-icon {
+  margin: 0 0 8px;
+}
+
+.mc-crm-empty p {
+  margin: 0;
+}
+
+.mc-crm-empty-hint {
+  max-width: 340px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  color: #5f6368;
+}
+
+@media (max-width: 760px) {
+  .mc-dialog-wide .mc-dialog-body {
+    overflow-y: auto;
+  }
+  .mc-crm-layout {
+    grid-template-columns: 1fr;
+    height: max-content;
+  }
+  .mc-crm-sidebar {
+    border-right: none;
+    border-bottom: 3px solid #1f1f1f;
+    overflow: visible;
+  }
+  .mc-crm-main {
+    overflow: visible;
+  }
+  .mc-crm-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- CRM round 3: header nav, reminders, follow-up block ------------- */
+.mc-dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mc-dialog-back {
+  background: #fff;
+  border: 2px solid #1f1f1f;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 9px;
+  line-height: 1.4;
+  color: #1f1f1f;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #1f1f1f;
+}
+
+.mc-dialog-back:hover {
+  background: #f0ede0;
+}
+
+.mc-dialog-back:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #1f1f1f;
+}
+
+.mc-dialog-back[hidden],
+.mc-dialog-crumb[hidden] {
+  display: none;
+}
+
+.mc-dialog-crumb {
+  font-size: 12px;
+  color: var(--mc-accent-text, #1f1f1f);
+  opacity: 0.75;
+}
+
+.mc-dialog-crumb::before {
+  content: '›';
+  margin-right: 10px;
+}
+
+/* Due follow-ups on the bubble itself. */
+.mc-btn-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border: 2px solid #1f1f1f;
+  border-radius: 10px;
+  background: #D9534F;
+  color: #fff;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 8px;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+  animation: mc-btn-badge-pop 0.35s ease-out;
+}
+
+.mc-btn-badge[hidden] {
+  display: none;
+}
+
+@keyframes mc-btn-badge-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* The pet's "follow up with X" shortcut at the top of the menu. */
+.mc-option-followup .mc-choice-label {
+  color: #c0392b;
+}
+
+/* Email / search actions under the contact header. */
+.mc-crm-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mc-crm-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f1f1f;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 9px;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 #1f1f1f;
+}
+
+.mc-crm-action .mc-pixel-icon {
+  margin-right: 6px;
+}
+
+.mc-crm-action:hover {
+  background: #f0ede0;
+}
+
+.mc-crm-action:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 #1f1f1f;
+}
+
+/* Deal box: stage on the left, follow-up on the right. */
+.mc-crm-deal {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 6px 20px;
+}
+
+.mc-crm-stage-field {
+  flex: none;
+}
+
+.mc-crm-deal .mc-crm-last-contact {
+  grid-column: 1 / -1;
+}
+
+.mc-crm-follow-label {
+  font-size: 9px;
+  color: #5f6368;
+  margin-bottom: 4px;
+}
+
+.mc-crm-follow-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  margin-bottom: 6px;
+}
+
+.mc-crm-follow-status .mc-crm-follow-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #1f1f1f;
+}
+
+.mc-crm-follow-hint.mc-crm-follow-none {
+  color: #5f6368;
+}
+
+.mc-crm-done-btn {
+  margin-left: auto;
+  background: #7CCB8F;
+}
+
+.mc-crm-done-btn:hover {
+  background: #93d6a3;
+}
+
+.mc-crm-done-btn[hidden],
+.mc-crm-clear-date[hidden],
+.mc-crm-reason[hidden] {
+  display: none;
+}
+
+.mc-crm-reason {
+  margin-bottom: 6px;
+  padding: 6px 8px;
+}
+
+/* "Pick a date…" is a label with the real date input lying invisibly on
+   top; its calendar button is stretched over the whole chip, so clicking the
+   chip opens Chrome's native calendar. */
+.mc-crm-pick-date {
+  position: relative;
+  overflow: hidden;
+}
+
+.mc-crm-pick-date .mc-crm-followup {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mc-crm-pick-date .mc-crm-followup::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Section headings with a small inline "+" action instead of two big
+   competing full-width buttons. */
+.mc-crm-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 10px;
+}
+
+.mc-crm-section-head .mc-crm-section-title {
+  margin: 0;
+}
+
+.mc-crm-section-add {
+  margin: 0;
+  padding: 3px 10px;
+  border: 2px solid #1f1f1f;
+  border-radius: 12px;
+  background: var(--mc-accent, #1a73e8);
+  color: var(--mc-accent-text, #1f1f1f);
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.mc-crm-section-add:hover {
+  filter: brightness(1.05);
+  box-shadow: 2px 2px 0 #1f1f1f;
+}
+
+.mc-crm-section-add[hidden] {
+  display: none;
+}
+
+/* Empty-state lines read as quiet hints, not headlines. */
+.mc-crm-main .mc-status,
+.mc-crm-sidebar .mc-status {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  color: #5f6368;
+  margin: 0;
+}
+
+.mc-crm-row-reason {
+  margin-top: 3px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  color: #5f6368;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Name + company edit form in the contact header. */
+.mc-contact-name-row.mc-contact-editing {
+  flex-wrap: wrap;
+}
+
+.mc-contact-editing .mc-contact-name-input,
+.mc-contact-editing .mc-contact-company-input {
+  flex: 1 1 140px;
+  margin-bottom: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .mc-crm-deal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Contact card next to compose / open thread (initContextCard) ------ */
+.mc-ctx-card {
+  position: fixed;
+  z-index: 2147483646; /* just under the bubble + dialog */
+  width: 270px;
+  box-sizing: border-box;
+  padding: 10px 12px 12px;
+  border: 3px solid #1f1f1f;
+  border-radius: 8px;
+  background: #F4F0E1;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  color: #1f1f1f;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  animation: mc-ctx-card-in 0.18s ease-out;
+}
+
+.mc-ctx-card[hidden] {
+  display: none;
+}
+
+@keyframes mc-ctx-card-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mc-ctx-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mc-ctx-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.mc-ctx-name {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 9px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-ctx-company {
+  font-size: 11px;
+  color: #5f6368;
+}
+
+.mc-ctx-close {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 0 2px;
+  font-size: 16px;
+  line-height: 1;
+  color: #5f6368;
+  cursor: pointer;
+}
+
+.mc-ctx-close:hover {
+  color: #1f1f1f;
+}
+
+.mc-ctx-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.mc-ctx-line .mc-pixel-icon {
+  margin: 2px 0 0;
+}
+
+.mc-ctx-note {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-style: italic;
+}
+
+.mc-ctx-more {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: #5f6368;
+}
+
+.mc-ctx-muted {
+  color: #5f6368;
+  font-size: 11px;
+}
+
+.mc-ctx-open {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: var(--mc-accent, #1a73e8);
+  color: var(--mc-accent-text, #1f1f1f);
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.mc-ctx-open:hover {
+  box-shadow: 2px 2px 0 #1f1f1f;
+}
+
+/* --- Toast with buttons ("Follow up again?") --------------------------- */
+.mc-action-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 2147483647;
+  width: min(330px, calc(100vw - 48px));
+  box-sizing: border-box;
+  padding: 12px 34px 12px 14px;
+  border: 3px solid #1f1f1f;
+  border-radius: 8px;
+  background: #F4F0E1;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  animation: mc-ctx-card-in 0.2s ease-out;
+}
+
+.mc-action-toast-text {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f1f1f;
+}
+
+.mc-action-toast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mc-action-toast-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: none;
+  font-size: 16px;
+  color: #5f6368;
+  cursor: pointer;
+}
+
+/* --- Backup row at the bottom of the CRM sidebar ---------------------- */
+.mc-crm-backup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 2px dashed rgba(31, 31, 31, 0.25);
+}
+
+.mc-crm-backup-label {
+  font-size: 9px;
+  color: #5f6368;
+  margin-right: 2px;
+}
+
+.mc-crm-backup-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #1f1f1f;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mc-crm-backup-btn:hover {
+  color: var(--mc-accent, #1a73e8);
+  filter: brightness(0.7);
+}
+
+.mc-crm-backup-status {
+  margin: 8px 0 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #2e7d32;
+}
+
+.mc-crm-backup-status[hidden] {
+  display: none;
+}
+
+.mc-crm-backup-status.mc-crm-error {
+  color: #c0392b;
+}
+
+/* --- Tidy up view (renderTidyView) ------------------------------------ */
+.mc-tidy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.mc-tidy-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-bottom: 3px solid #1f1f1f;
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.mc-tidy-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mc-tidy-tabs .mc-crm-chip {
+  font-size: 12px;
+  padding: 5px 12px;
+}
+
+.mc-tidy-tabs .mc-pixel-icon {
+  margin-right: 2px;
+}
+
+.mc-tidy-tabs .mc-crm-due-badge {
+  margin-left: 4px;
+}
+
+.mc-tidy-stats {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #5f6368;
+}
+
+.mc-tidy-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 24px 24px;
+}
+
+.mc-tidy-intro {
+  margin: 0 0 12px;
+  max-width: 640px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #3c4043;
+}
+
+.mc-tidy-protect {
+  display: flex;
+  align-items: center;
+  margin: 0 0 16px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+.mc-tidy-protect .mc-pixel-icon {
+  margin-right: 6px;
+}
+
+.mc-tidy-empty {
+  min-height: 260px;
+}
+
+/* Sweeps */
+.mc-sweep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.mc-sweep-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mc-sweep-card-title {
+  font-size: 10px;
+}
+
+.mc-sweep-card-desc {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  color: #3c4043;
+}
+
+.mc-sweep-card-query {
+  display: block;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #f0ede0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 10px;
+  color: #5f6368;
+  word-break: break-word;
+}
+
+.mc-sweep-card .mc-sweep-go {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  font-size: 10px;
+}
+
+/* Noisy senders */
+.mc-noise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mc-noise-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mc-noise-who {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.mc-noise-email,
+.mc-noise-numbers {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #5f6368;
+}
+
+.mc-noise-meter {
+  display: block;
+  width: 140px;
+  height: 6px;
+  margin: 5px 0 3px;
+  border: 1px solid #1f1f1f;
+  background: #f0ede0;
+}
+
+.mc-noise-meter span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: #D9534F;
+}
+
+.mc-noise-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Organizer */
+.mc-org-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mc-org-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.mc-org-row.disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mc-org-row .mc-pixel-icon {
+  margin-right: 0;
+}
+
+.mc-org-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.mc-org-label {
+  font-size: 10px;
+}
+
+.mc-org-tag {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #5f6368;
+}
+
+.mc-org-desc {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #5f6368;
+}
+
+.mc-org-skip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #3c4043;
+}
+
+.mc-org-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 320px;
+}
+
+.mc-org-steps {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 2px dashed #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mc-org-steps[hidden] {
+  display: none;
+}
+
+.mc-org-steps .mc-crm-section-title {
+  margin: 0 0 6px;
+}
+
+.mc-org-steps ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* --- Sweep guide + highlight boxes over Gmail's own buttons ---------- */
+.mc-sweep-guide {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 2147483647;
+  width: 320px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 3px solid #1f1f1f;
+  border-radius: 8px;
+  background: #F4F0E1;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  color: #1f1f1f;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  animation: mc-ctx-card-in 0.2s ease-out;
+}
+
+.mc-sweep-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.mc-sweep-head .mc-pixel-icon {
+  margin-right: 0;
+}
+
+.mc-sweep-steps {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.mc-sweep-step {
+  margin-bottom: 4px;
+  color: #80868b;
+}
+
+.mc-sweep-step.current {
+  color: #1f1f1f;
+  font-weight: 600;
+}
+
+.mc-sweep-step.done {
+  color: #2e7d32;
+  text-decoration: line-through;
+}
+
+.mc-sweep-protect {
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: #2e7d32;
+}
+
+.mc-sweep-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.mc-sweep-hl {
+  position: fixed;
+  z-index: 2147483646;
+  box-sizing: border-box;
+  border: 3px solid #D9534F;
+  border-radius: 6px;
+  pointer-events: none;
+  animation: mc-sweep-hl-pulse 1s ease-in-out infinite;
+}
+
+.mc-sweep-hl[hidden] {
+  display: none;
+}
+
+@keyframes mc-sweep-hl-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(217, 83, 79, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(217, 83, 79, 0); }
+}
+
+@media (max-width: 760px) {
+  .mc-noise-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* --- "Do it for me" ----------------------------------------------------- */
+.mc-auto-card .mc-auto-body p {
+  margin: 0 0 6px;
+  line-height: 1.45;
+}
+
+.mc-auto-card.mc-auto-danger {
+  border-color: #c0392b;
+  box-shadow: 4px 4px 0 rgba(192, 57, 43, 0.45);
+}
+
+.mc-auto-note {
+  font-size: 11px;
+  color: #5f6368;
+}
+
+.mc-auto-danger .mc-auto-note {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.mc-auto-warn {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #b8860b;
+}
+
+.mc-auto-countdown {
+  font-size: 13px;
+}
+
+.mc-auto-countdown b {
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+}
+
+.mc-auto-primary {
+  background: var(--mc-auto-accent, #7CCB8F);
+  font-weight: 600;
+}
+
+.mc-auto-progress {
+  height: 8px;
+  margin: 4px 0 8px;
+  border: 2px solid #1f1f1f;
+  background: #fff;
+}
+
+.mc-auto-progress span {
+  display: block;
+  height: 100%;
+  background: #7CCB8F;
+  transition: width 0.3s ease;
+}
+
+.mc-sweep-hl-flash {
+  border-color: #2e7d32;
+  animation: mc-sweep-hl-pulse 0.45s ease-in-out 2;
+}
+
+/* Full tidy banner + per-card secondary actions */
+.mc-fulltidy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 3px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 3px 3px 0 #1f1f1f;
+}
+
+.mc-fulltidy .mc-sweep-card-title {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.mc-fulltidy .mc-sweep-card-title .mc-pixel-icon {
+  margin-right: 8px;
+}
+
+.mc-fulltidy-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mc-fulltidy-actions .mc-submit-btn {
+  width: auto;
+  padding: 10px 14px;
+  font-size: 10px;
+}
+
+.mc-sweep-more {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #80868b;
+}
+
+.mc-sweep-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #3c4043;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mc-sweep-link.mc-sweep-danger {
+  color: #c0392b;
+}
+
+.mc-noise-bulk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.mc-noise-bulk .mc-submit-btn {
+  display: flex;
+  align-items: center;
+  width: auto;
+  padding: 9px 14px;
+  font-size: 10px;
+}
+
+.mc-noise-bulk-note {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #5f6368;
+}
+
+/* --- Organizer "Set it up for me" -------------------------------------- */
+.mc-org-existing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  color: #3c4043;
+  cursor: pointer;
+}
+
+.mc-org-dup {
+  max-width: 640px;
+}
+
+.mc-org-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.mc-org-actions .mc-org-auto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  padding: 10px 16px;
+}
+
+.mc-auto-list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* --- Writing coach (initWritingCoach / renderWritingView) --------------- */
+.mc-coach-chip {
+  position: fixed;
+  z-index: 2147483645;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px 0 6px;
+  box-sizing: border-box;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: #F4F0E1;
+  color: #1f1f1f;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 8px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mc-coach-chip[hidden] {
+  display: none;
+}
+
+.mc-coach-chip .mc-pixel-icon {
+  margin-right: 0;
+}
+
+.mc-coach-chip:hover {
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.mc-coach-chip[data-level="ok"] {
+  background: #dff3e4;
+}
+
+.mc-coach-chip[data-level="tip"] {
+  background: #fdeec8;
+}
+
+.mc-coach-chip[data-level="warn"] {
+  background: #f7d6d4;
+}
+
+.mc-coach-caret {
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+.mc-coach-popover {
+  position: fixed;
+  z-index: 2147483646;
+  width: 300px;
+  max-height: 60vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 10px 12px 12px;
+  border: 3px solid #1f1f1f;
+  border-radius: 8px;
+  background: #F4F0E1;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  color: #1f1f1f;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+}
+
+.mc-coach-popover[hidden] {
+  display: none;
+}
+
+.mc-coach-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 9px;
+}
+
+.mc-coach-head .mc-pixel-icon {
+  margin-right: 0;
+}
+
+.mc-coach-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  font-size: 16px;
+  line-height: 1;
+  color: #5f6368;
+  cursor: pointer;
+}
+
+.mc-coach-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mc-coach-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.mc-coach-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 4px;
+  border: 1px solid #1f1f1f;
+}
+
+.mc-coach-warn .mc-coach-dot { background: #D9534F; }
+.mc-coach-tip .mc-coach-dot { background: #F2B33D; }
+.mc-coach-good .mc-coach-dot { background: #7CCB8F; }
+
+.mc-coach-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.mc-coach-text span {
+  font-size: 11px;
+  color: #5f6368;
+}
+
+.mc-coach-ignore {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 10px;
+  color: #80868b;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mc-coach-empty {
+  margin: 0 0 8px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  color: #2e7d32;
+  font-weight: 600;
+}
+
+.mc-writing .mc-coach-list {
+  margin-bottom: 14px;
+}
+
+.mc-writing-ai {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 12px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #5f6368;
+}
+
+.mc-writing-ai .mc-pixel-icon {
+  margin: 1px 0 0;
+}
+
+.mc-writing-ai.ok {
+  color: #2e7d32;
+}
+
+.mc-writing-consent {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 2px solid #c0392b;
+  border-radius: 6px;
+  background: #fff;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.mc-writing-consent[hidden] {
+  display: none;
+}
+
+.mc-writing-consent p {
+  margin: 0 0 10px;
+}
+
+/* --- The bubble steps left of compose windows (--mc-dodge-x, set by
+   content.js) instead of covering Gmail's compose toolbar. `translate` is
+   separate from `transform`, so it doesn't fight the idle keyframes. */
+.mc-companion-btn {
+  translate: var(--mc-dodge-x, 0px) 0;
+  transition: filter 0.2s ease, translate 0.3s ease;
+}
+
+.mc-companion-btn:hover {
+  translate: var(--mc-dodge-x, 0px) -2px;
+}
+
+.mc-coach-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mc-coach-fix {
+  padding: 2px 8px;
+  border: 2px solid #1f1f1f;
+  border-radius: 10px;
+  background: #7CCB8F;
+  color: #1f1f1f;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mc-coach-fix:hover {
+  box-shadow: 2px 2px 0 #1f1f1f;
+}
+
+.mc-coach-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* --- Notebook (renderNotebookView / renderNotebookContact) ------------- */
+.mc-nb-sidebar .mc-crm-search {
+  margin-bottom: 10px;
+}
+
+.mc-nb-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.mc-nb-folder-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  font-size: 9px;
+}
+
+.mc-nb-folder-head .mc-pixel-icon {
+  margin-right: 0;
+}
+
+.mc-nb-folder-head:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.mc-nb-folder-head.drop {
+  border-color: var(--mc-accent, #1a73e8);
+  border-style: dashed;
+  background: #fff;
+}
+
+.mc-nb-caret {
+  width: 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 10px;
+  color: #5f6368;
+  cursor: pointer;
+}
+
+.mc-nb-folder-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-nb-count {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #80868b;
+}
+
+.mc-nb-folder-tools {
+  display: none;
+  gap: 2px;
+}
+
+.mc-nb-folder-head:hover .mc-nb-folder-tools {
+  display: inline-flex;
+}
+
+.mc-nb-tool {
+  padding: 1px 2px;
+  border: none;
+  background: none;
+  color: #5f6368;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.mc-nb-tool:hover {
+  opacity: 1;
+}
+
+.mc-nb-tool.armed {
+  opacity: 1;
+  outline: 2px solid #c0392b;
+  border-radius: 4px;
+}
+
+.mc-nb-rename {
+  flex: 1;
+  margin: 0;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+.mc-nb-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 20px;
+}
+
+.mc-nb-items[hidden] {
+  display: none;
+}
+
+.mc-nb-contact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  box-sizing: border-box;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 13px;
+  color: #1f1f1f;
+  cursor: pointer;
+}
+
+.mc-nb-contact:hover {
+  background: #fff;
+}
+
+.mc-nb-contact.selected {
+  background: #fff;
+  border-color: #1f1f1f;
+  box-shadow: 2px 2px 0 #1f1f1f;
+}
+
+.mc-nb-contact .mc-avatar,
+.mc-nb-contact .mc-avatar-initials {
+  flex-shrink: 0;
+}
+
+.mc-nb-contact-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-nb-bell {
+  opacity: 0.5;
+}
+
+.mc-nb-bell.due {
+  opacity: 1;
+  animation: mc-nb-ring 1.6s ease-in-out infinite;
+}
+
+@keyframes mc-nb-ring {
+  0%, 80%, 100% { transform: rotate(0); }
+  85% { transform: rotate(-14deg); }
+  90% { transform: rotate(14deg); }
+  95% { transform: rotate(-8deg); }
+}
+
+.mc-nb-bell .mc-pixel-icon {
+  margin-right: 0;
+}
+
+.mc-nb-empty-folder {
+  margin: 2px 0 4px 8px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #9aa0a6;
+  font-style: italic;
+}
+
+.mc-nb-sidebar-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.mc-nb-sidebar-actions .mc-crm-chip .mc-pixel-icon {
+  margin-right: 0;
+}
+
+.mc-nb-folder-form,
+.mc-nb-sidebar .mc-crm-manual {
+  margin-bottom: 12px;
+}
+
+.mc-nb-folder-form[hidden],
+.mc-nb-sidebar .mc-crm-manual[hidden] {
+  display: none;
+}
+
+/* Contact page */
+.mc-nb-page {
+  margin-top: 12px;
+}
+
+.mc-nb-page.mc-nb-dropping {
+  outline: 3px dashed var(--mc-accent, #1a73e8);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.mc-nb-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.mc-nb-folder-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mc-nb-folder-pick .mc-pixel-icon {
+  margin-right: 0;
+}
+
+.mc-nb-reminder {
+  margin-bottom: 14px;
+}
+
+.mc-nb-reminder .mc-sweep-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mc-nb-reminder .mc-pixel-icon {
+  margin-right: 0;
+}
+
+.mc-nb-reminder.open {
+  padding: 10px 12px;
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mc-nb-reminder-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+}
+
+.mc-nb-reminder-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.mc-nb-muted {
+  color: #5f6368;
+}
+
+.mc-nb-reminder .mc-crm-reason {
+  margin-bottom: 8px;
+}
+
+/* Several reminders per contact: one item each, then "+ Add reminder". */
+.mc-nb-reminder-item + .mc-nb-reminder-item,
+.mc-nb-reminder-item + .mc-nb-reminder-new {
+  padding-top: 10px;
+  border-top: 2px dashed #C9C3B0;
+}
+
+.mc-nb-reminder-new .mc-crm-quick-dates {
+  margin-bottom: 10px;
+}
+
+.mc-nb-reminder .mc-nb-remind-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mc-nb-reminder.open .mc-nb-remind-btn {
+  margin-top: 2px;
+}
+
+/* The date itself is the picker: an invisible date input lies over it. */
+.mc-nb-reminder-date {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 2px dotted #5f6368;
+  cursor: pointer;
+}
+
+.mc-nb-reminder-date .mc-crm-followup {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mc-nb-reminder-date .mc-crm-followup::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.mc-nb-reminder-when {
+  white-space: nowrap;
+}
+
+.mc-nb-cal-btn .mc-pixel-icon {
+  display: block;
+}
+
+.mc-nb-section {
+  margin-bottom: 18px;
+}
+
+.mc-nb-section > .mc-crm-section-title {
+  margin: 0 0 8px;
+}
+
+.mc-nb-compose {
+  margin-bottom: 10px;
+}
+
+.mc-nb-compose .mc-nb-note-input {
+  resize: none;
+  min-height: 40px;
+  margin-bottom: 6px;
+}
+
+.mc-nb-compose .mc-note-compose-actions[hidden] {
+  display: none;
+}
+
+.mc-nb-file-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.mc-nb-file-actions .mc-crm-section-add[hidden] {
+  display: none;
+}
+
+.mc-nb-file-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.mc-nb-file {
+  display: flex;
+  align-items: center;
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mc-nb-file-open {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px 8px 10px;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mc-nb-file-open .mc-pixel-icon {
+  grid-row: span 2;
+  margin-right: 0;
+}
+
+.mc-nb-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f1f1f;
+}
+
+.mc-nb-file-meta {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  color: #80868b;
+}
+
+.mc-nb-file-open:hover .mc-nb-file-name {
+  text-decoration: underline;
+}
+
+.mc-nb-drop-hint {
+  margin: 8px 0 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: #9aa0a6;
+}
+
+.mc-ctx-attach {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.mc-ctx-attach .mc-pixel-icon {
+  margin-right: 0;
+}
+
+/* --- Reminders: sidebar entry, list page, optional time ------------------ */
+.mc-nb-reminders-btn {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0 4px;
+  background: none;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #1f1f1f;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mc-nb-reminders-btn .mc-nb-folder-name {
+  flex: 1;
+}
+
+.mc-nb-reminders-btn.selected {
+  background: #fff;
+  border-color: #1f1f1f;
+  box-shadow: 2px 2px 0 #1f1f1f;
+}
+
+.mc-nb-due-count {
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: #c0392b;
+  color: #fff;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mc-nb-rem-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-family: 'PressStart2P', -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 13px;
+}
+
+.mc-nb-rem-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.mc-nb-rem-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2px solid #1f1f1f;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.mc-nb-rem-open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: #1f1f1f;
+}
+
+.mc-nb-rem-open .mc-avatar,
+.mc-nb-rem-open .mc-avatar-initials {
+  flex-shrink: 0;
+}
+
+.mc-nb-rem-who {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mc-nb-rem-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mc-nb-rem-reason {
+  overflow: hidden;
+  font-size: 12px;
+  color: #3c4043;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mc-nb-rem-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.mc-nb-rem-open:hover .mc-nb-rem-name {
+  text-decoration: underline;
+}
+
+.mc-nb-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #5f6368;
+}
+
+.mc-nb-time-input {
+  padding: 1px 4px;
+  border: 2px solid #1f1f1f;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Gmail's sponsored entries, marked by markGmailAds() in content.js. */
+html.mc-hide-ads [data-mc-ad] {
+  display: none !important;
+}
+
+/* Notebook sync (content.js: "Notebook sync") */
+.mc-nb-sync-status,
+.mc-nb-file-sync-note {
+  margin: 8px 0 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #5f6368;
+}
+
+.mc-nb-sync-status.mc-nb-sync-warn {
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.mc-nb-file-sync-note {
+  color: #9aa0a6;
+}
+
+.mc-nb-file-elsewhere .mc-nb-file-open {
+  opacity: 0.6;
+  cursor: help;
+}
+
+.mc-nb-file-elsewhere .mc-nb-file-meta {
+  font-style: italic;
+}
+
+/* Sync space page + "keep on this computer only" */
+button.mc-nb-sync-status {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.mc-nb-sync-status:hover,
+button.mc-nb-sync-status:focus-visible {
+  text-decoration: underline;
+}
+
+.mc-nb-space-intro,
+.mc-nb-space-total {
+  margin: 6px 0 10px;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #5f6368;
+}
+
+.mc-nb-space-total b {
+  color: #1f1f1f;
+}
+
+.mc-nb-space-bar {
+  height: 12px;
+  border: 2px solid #1f1f1f;
+  background: #fff;
+}
+
+.mc-nb-space-bar > span {
+  display: block;
+  height: 100%;
+  background: #7cb342;
+}
+
+.mc-nb-space-bar.warn > span {
+  background: #e53935;
+}
+
+.mc-nb-localonly {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+
+.mc-nb-localonly-text {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #5f6368;
+}
+
+/* "Writing note…" box shown in the middle of the screen after a note is
+   saved (playNoteQuill in content.js). */
+.mc-quill-box {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;           /* separate from the pop animation's transform */
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+  padding: 14px 16px 12px;
+  border: 3px solid #1f1f1f;
+  border-radius: 10px;
+  background: #F4F0E1;
+  color: #1f1f1f;
+  box-shadow: 4px 4px 0 #1f1f1f;
+  pointer-events: none;
+  animation: mc-quill-box-in 0.18s ease-out both;
+}
+
+.mc-quill-box .mc-quill-canvas {
+  max-width: 50px;
+}
+
+.mc-quill-box .mc-note-taking-label {
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.mc-quill-box.mc-quill-box-saved .mc-note-taking-label {
+  color: #2e7d32;
+}
+
+.mc-quill-box.mc-quill-box-closing {
+  animation: mc-quill-box-out 0.25s ease-in forwards;
+}
+
+@keyframes mc-quill-box-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes mc-quill-box-out {
+  to { opacity: 0; transform: scale(0.9) translateY(6px); }
+}
