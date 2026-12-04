@@ -1,7 +1,7 @@
 # Mail Animal Companion
 
 <p align="center">
-  <img src="docs/banner.png" alt="Mail Animal Companion - a pixel pet for your Gmail" width="100%">
+  <img src="docs/banner.gif" alt="Mail Animal Companion - Mia and Annie running across the banner" width="100%">
 </p>
 
 <p align="center">
@@ -19,12 +19,39 @@
 
 ## Meet Mia and Annie
 
-Pick **Mia the cat** or **Annie the dog**. Your pet sits in a small bubble in the corner of Gmail, blinks, dozes off when you're busy and wakes up when you come back. Stroke the bubble back and forth to pet it. Now and then it hops out for a walk along the bottom of the window, naps, and chases your mouse if you wiggle it nearby.
+Two real pets, turned into pixel art. Pick one to keep you company in Gmail. You can switch between them, and change their colour, any time.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/mia.gif" alt="Mia, a grey Maine Coon, blinking" width="160"><br>
+      <b>Mia</b><br>
+      <sub>the cat · Maine Coon</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/annie.gif" alt="Annie, a blue merle Australian Shepherd, blinking" width="160"><br>
+      <b>Annie</b><br>
+      <sub>the dog · Australian Shepherd</sub>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      A big, fluffy, grey Maine Coon with gold-green eyes and proper ear tufts. Mia takes your inbox seriously, in her own unbothered way: she celebrates every send with feline grace (and a pun), dozes off when things go quiet, and purrs when you stroke her bubble. She will absolutely judge your typos, but only a little.
+    </td>
+    <td valign="top">
+      A blue merle Aussie with copper cheeks and one blue eye. Annie has two speeds: zoomies and nap. Every email you send is the best fetch ever, every reminder is a squirrel worth chasing, and if you wiggle your mouse near her on a walk, she will try very hard to catch it.
+    </td>
+  </tr>
+</table>
+
+### Life in your inbox
+
+Your pet sits in a small bubble in the corner of Gmail. It blinks, dozes off when you're busy and wakes up when you come back. Click it for the menu, or stroke it back and forth to pet it. Now and then it hops out for a walk along the bottom of the window, has a nap, and chases your mouse if you wiggle it nearby. The first time you open Gmail, it gives you a quick tour.
 
 <p align="center">
-  <img src="docs/menu.png" alt="The companion menu, with a follow-up nudge" width="360">
-  &nbsp;
-  <img src="docs/walk.png" alt="Mia out for a walk next to the bubble" width="420">
+  <img src="docs/menu.png" alt="The companion menu, with a follow-up nudge" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/walk.png" alt="Mia out for a walk next to her bubble" width="380">
 </p>
 
 ## What it does
@@ -34,10 +61,10 @@ Pick **Mia the cat** or **Annie the dog**. Your pet sits in a small bubble in th
 **Notebook.** A simple contacts notebook built into Gmail: folders, notes, files, and as many reminders per person as you like. Due reminders show up on the bubble, your pet nudges you about them, and a reminder can go straight to Google Calendar. When a note mentions a time like "next week" or "v pátek", it offers to set the reminder for you.
 
 <p align="center">
-  <img src="docs/notebook.png" alt="The Notebook with folders, reminders and notes" width="720">
+  <img src="docs/notebook.png" alt="The Notebook with folders, reminders and notes" width="640">
 </p>
 
-**A quick typing game.** Once in a while, after you send, your pet asks if you've got a minute. Type three lines (easy, moderate, hard) against the clock with three lives, see your words per minute, then get sent back to work.
+**A quick typing game.** Once in a while, after you send, your pet asks if you've got a minute. Three, two, one, go: type three lines (easy, moderate, hard) against the clock with three lives, see your words per minute, then get sent back to work.
 
 <p align="center">
   <img src="docs/send.png" alt="The send celebration asking to play" width="420">
@@ -47,7 +74,7 @@ Pick **Mia the cat** or **Annie the dog**. Your pet sits in a small bubble in th
 
 **Tidy up.** Spots senders you never open, helps you unsubscribe, sweeps old promotions and sets up Gmail filters. It works through Gmail's own buttons and can do it for you. It never touches starred or important mail, or people in your notebook.
 
-**Writing coach.** A small chip in each compose window catches common slips (missing apostrophes, "could of", a/an), reminds you what you planned to tell that person, and celebrates when you cover it. An optional full grammar check runs only after you agree to send the text to LanguageTool.
+**Writing coach.** A small pill in every compose window and inline reply catches common slips (missing apostrophes, "could of", a/an), reminds you what you planned to tell that person, and celebrates when you cover it. Its "More checks…" link offers an optional full grammar check, which only runs after you agree to send the text to LanguageTool.
 
 **And more:** screenshots of a whole email (scroll and stitch, then crop), hiding the ads in Gmail's Promotions and Social tabs, notes from any selected text via right-click, and syncing your notebook and achievements to your other computers through Chrome sync.
 
