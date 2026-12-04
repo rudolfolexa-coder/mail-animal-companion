@@ -127,6 +127,115 @@
   animation: send-fx-cursor-blink 0.9s steps(1) infinite;
 }
 
+/* --- Tour (content.js: renderTourView) --- */
+.mc-tour-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16px;
+  height: 72px;
+  margin-bottom: 12px;
+}
+
+/* The pet as its bubble: the 28x28 bubble frames at 2px per pixel in the
+   same stepped ring - 32 cells = 64px, exactly the bubble's size. */
+.mc-tour-pet {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.3));
+}
+
+.mc-tour-pet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #1f1f1f;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M12 0h8v1h-8zM9 1h14v1h-14zM7 2h18v1h-18zM6 3h20v1h-20zM5 4h22v1h-22zM4 5h24v1h-24zM3 6h26v1h-26zM2 7h28v1h-28zM2 8h28v1h-28zM1 9h30v1h-30zM1 10h30v1h-30zM1 11h30v1h-30zM0 12h32v1h-32zM0 13h32v1h-32zM0 14h32v1h-32zM0 15h32v1h-32zM0 16h32v1h-32zM0 17h32v1h-32zM0 18h32v1h-32zM0 19h32v1h-32zM1 20h30v1h-30zM1 21h30v1h-30zM1 22h30v1h-30zM2 23h28v1h-28zM2 24h28v1h-28zM3 25h26v1h-26zM4 26h24v1h-24zM5 27h22v1h-22zM6 28h20v1h-20zM7 29h18v1h-18zM9 30h14v1h-14zM12 31h8v1h-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M12 0h8v1h-8zM9 1h14v1h-14zM7 2h18v1h-18zM6 3h20v1h-20zM5 4h22v1h-22zM4 5h24v1h-24zM3 6h26v1h-26zM2 7h28v1h-28zM2 8h28v1h-28zM1 9h30v1h-30zM1 10h30v1h-30zM1 11h30v1h-30zM0 12h32v1h-32zM0 13h32v1h-32zM0 14h32v1h-32zM0 15h32v1h-32zM0 16h32v1h-32zM0 17h32v1h-32zM0 18h32v1h-32zM0 19h32v1h-32zM1 20h30v1h-30zM1 21h30v1h-30zM1 22h30v1h-30zM2 23h28v1h-28zM2 24h28v1h-28zM3 25h26v1h-26zM4 26h24v1h-24zM5 27h22v1h-22zM6 28h20v1h-20zM7 29h18v1h-18zM9 30h14v1h-14zM12 31h8v1h-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.mc-tour-pet .mc-sprite {
+  position: absolute;
+  inset: 4px;
+  display: block;
+  width: 56px;
+  height: 56px;
+  background: var(--mc-accent, #F5B3FF);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h8v1h-8zM8 1h12v1h-12zM6 2h16v1h-16zM5 3h18v1h-18zM4 4h20v1h-20zM3 5h22v1h-22zM2 6h24v1h-24zM2 7h24v1h-24zM1 8h26v1h-26zM1 9h26v1h-26zM0 10h28v1h-28zM0 11h28v1h-28zM0 12h28v1h-28zM0 13h28v1h-28zM0 14h28v1h-28zM0 15h28v1h-28zM0 16h28v1h-28zM0 17h28v1h-28zM1 18h26v1h-26zM1 19h26v1h-26zM2 20h24v1h-24zM2 21h24v1h-24zM3 22h22v1h-22zM4 23h20v1h-20zM5 24h18v1h-18zM6 25h16v1h-16zM8 26h12v1h-12zM10 27h8v1h-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h8v1h-8zM8 1h12v1h-12zM6 2h16v1h-16zM5 3h18v1h-18zM4 4h20v1h-20zM3 5h22v1h-22zM2 6h24v1h-24zM2 7h24v1h-24zM1 8h26v1h-26zM1 9h26v1h-26zM0 10h28v1h-28zM0 11h28v1h-28zM0 12h28v1h-28zM0 13h28v1h-28zM0 14h28v1h-28zM0 15h28v1h-28zM0 16h28v1h-28zM0 17h28v1h-28zM1 18h26v1h-26zM1 19h26v1h-26zM2 20h24v1h-24zM2 21h24v1h-24zM3 22h22v1h-22zM4 23h20v1h-20zM5 24h18v1h-18zM6 25h16v1h-16zM8 26h12v1h-12zM10 27h8v1h-8z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.mc-tour-pet .mc-sprite-layer {
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+
+.mc-tour-swap {
+  align-self: center;
+  font-size: 16px;
+}
+
+.mc-tour-icon svg {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.mc-tour-text {
+  min-height: 66px;
+  line-height: 1.7;
+}
+
+.mc-tour-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+
+.mc-tour-dots span {
+  width: 8px;
+  height: 8px;
+  background: #C9C3B0;
+}
+
+.mc-tour-dots span.on {
+  background: #1f1f1f;
+}
+
+.mc-tour-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mc-tour-actions .mc-tour-back,
+.mc-tour-actions .mc-tour-skip {
+  margin-right: auto;
+}
+
+/* The bubble's highlight on the "this is my bubble" step: a pixel ring that
+   pulses outwards. (::before is the bubble's own outline.) */
+.mc-companion-btn.mc-tour-spot::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border: 4px dashed #fff;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: mc-tour-spot 1.2s steps(3) infinite;
+}
+
+@keyframes mc-tour-spot {
+  0% { opacity: 1; transform: scale(0.92); }
+  100% { opacity: 0.2; transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-companion-btn.mc-tour-spot::after { animation: none; }
+}
+
 /* --- Out for a walk (content.js: initWanderingPet) --- */
 .mc-walker {
   position: fixed;

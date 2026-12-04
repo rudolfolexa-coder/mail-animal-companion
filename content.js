@@ -1524,6 +1524,7 @@
         <button class="mc-option-btn" type="button" data-action="screenshot">${pixelIcon('camera')}Take a screenshot</button>
         <button class="mc-option-btn" type="button" data-action="achievements">${pixelIcon('trophy')}View achievements</button>
         ${mcStartWalk && mcSettings.wanderingPet && !reduceMotion() ? `<button class="mc-option-btn" type="button" data-action="walk">${pixelIcon('paw')}Go for a walk</button>` : ''}
+        <button class="mc-option-btn" type="button" data-action="tour">${pixelIcon('clipboard')}Take the tour</button>
       `;
 
       let greetingText;
@@ -1552,6 +1553,7 @@
           else if (action === 'tidy-noise') renderTidyView(body, theme, 'noise');
           else if (action === 'screenshot') renderScreenshotView(body, theme);
           else if (action === 'walk') mcStartWalk();
+          else if (action === 'tour') renderTourView(body, theme);
           else renderAchievementsView(body, theme);
         });
       });
@@ -1560,6 +1562,102 @@
       const crmLabel = optionsEl.querySelector('.mc-option-btn[data-action="crm"] .mc-choice-label');
       if (due.length && crmLabel) crmLabel.insertAdjacentHTML('beforeend', `<span class="mc-crm-due-badge" title="Follow-ups due">${due.length}</span>`);
     });
+  }
+
+  // --- Tour ----------------------------------------------------------------
+  // The pet introduces what it can do, one screen at a time: a talking
+  // sprite, a pixel icon, Back/Next and a "try it" shortcut where there's
+  // something to open. Shown once automatically on first run (initCompanion,
+  // MC_TOUR_SEEN_KEY in sync storage) and any time from the menu.
+  const MC_TOUR_SEEN_KEY = 'mc_tour_seen';
+  let mcTourSprite = null;
+
+  function tourSteps(theme) {
+    const name = theme.characterName.split(',')[0];
+    return [
+      { text: `Hi, I'm ${name}! I live here in your Gmail. Want a quick tour of what I can do? It only takes a minute.`, first: true },
+      { icon: 'paw', spot: true, text: 'This is my bubble, down in the corner. Click it for this menu, drag it anywhere you like, and stroke it back and forth to pet me.' },
+      { icon: 'mail', text: "Every email you send or schedule gets a little celebration. Now and then I'll ask if you have a minute for a quick typing game." },
+      { icon: 'notebook', try: 'crm', tryLabel: 'Open Notebook', text: "My Notebook keeps notes, files and reminders for the people you email. I'll nudge you when a follow-up is due." },
+      { icon: 'pencil', text: 'When you write an email, look for my little pill at the top of the compose window. It catches slips and reminds you what you promised.' },
+      { icon: 'broom', try: 'tidy', tryLabel: 'Tidy up', text: 'I tidy up too: I spot senders you never open, and help you unsubscribe, sweep old mail and set up filters.' },
+      { icon: 'camera', text: 'Plus: screenshots of a whole email, hiding the ads in Gmail, and "Add as note" when you right-click some selected text.' },
+      { icon: 'paw', try: 'walk', tryLabel: 'Go for a walk', text: "Sometimes I go for a walk along the bottom. Wiggle your mouse near me and I'll try to catch it!" },
+      { swap: true, text: `Rather have ${theme.id === 'dog' ? 'Mia the cat' : 'Annie the dog'}? Click my icon in Chrome's toolbar (the pink envelope) to switch between us, and use the colour dot on each of our cards to pick the colour you like.` },
+      { icon: 'trophy', last: true, text: "That's it! Switch things on or off from my icon in Chrome's toolbar, and replay this tour from my menu any time. Have fun!" }
+    ];
+  }
+
+  // The pulsing ring around the bubble on the "this is my bubble" step.
+  function setTourSpot(on) {
+    const bubble = document.getElementById('mc-companion-btn');
+    if (bubble) bubble.classList.toggle('mc-tour-spot', on);
+  }
+
+  function endTour() {
+    setTourSpot(false);
+    if (mcTourSprite) { mcTourSprite.destroy(); mcTourSprite = null; }
+  }
+
+  function renderTourView(body, theme, i = 0) {
+    hideComposeSpotlight();
+    setDialogWide(false);
+    endTour();
+    const steps = tourSteps(theme);
+    const step = steps[i];
+    body.innerHTML = `
+      <div class="mc-tour">
+        <div class="mc-tour-stage">
+          <div class="mc-tour-pet">${buildSplashMarkup(theme, { set: 'bubble' })}</div>
+          ${step.icon ? `<div class="mc-tour-icon">${pixelIcon(step.icon, 36)}</div>` : ''}
+          ${step.swap ? `<span class="mc-tour-swap" aria-hidden="true">&harr;</span><div class="mc-tour-pet mc-tour-pet-other">${buildSplashMarkup(SEND_FX_THEMES[theme.id === 'dog' ? 'cat' : 'dog'], { set: 'bubble' })}</div>` : ''}
+        </div>
+        <p class="mc-greeting mc-tour-text"></p>
+        <div class="mc-tour-dots" aria-label="Step ${i + 1} of ${steps.length}">${steps.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>
+        <div class="mc-tour-actions">
+          ${step.first
+            ? '<button type="button" class="send-fx-game-btn mc-tour-skip">Maybe later</button><button type="button" class="send-fx-game-btn send-fx-game-yes mc-tour-next">Show me!</button>'
+            : `<button type="button" class="send-fx-game-btn mc-tour-back">Back</button>
+               ${step.try ? `<button type="button" class="send-fx-game-btn mc-tour-try">${escapeHtml(step.tryLabel)}</button>` : ''}
+               <button type="button" class="send-fx-game-btn send-fx-game-yes mc-tour-next">${step.last ? 'Done' : 'Next'}</button>`}
+        </div>
+      </div>`;
+    const petEl = body.querySelector('.mc-tour-pet');
+    const sprite = initSpriteBehavior(petEl);
+    const otherEl = body.querySelector('.mc-tour-pet-other');
+    if (otherEl) {
+      // The other pet in its own colour (the user's pick, if they changed it).
+      const otherTheme = SEND_FX_THEMES[theme.id === 'dog' ? 'cat' : 'dog'];
+      otherEl.style.setProperty('--mc-accent', otherTheme.accentColor);
+      chrome.storage.sync.get({ [MC_ACCENT_OVERRIDES_KEY]: {} }).then((d) => {
+        otherEl.style.setProperty('--mc-accent', applyAccentOverride(otherTheme, d[MC_ACCENT_OVERRIDES_KEY]).accentColor);
+      }).catch(() => {});
+    }
+    mcTourSprite = sprite;
+    typeMessage(body.querySelector('.mc-tour-text'), step.text, 22, 120, theme.id);
+    if (sprite) {
+      sprite.setTalking(true);
+      setTimeout(() => { if (mcTourSprite === sprite) sprite.setTalking(false); }, 120 + step.text.length * 22);
+    }
+    setTourSpot(!!step.spot);
+    // Clean up once the tour is gone (another view, or the dialog closed).
+    const watch = setInterval(() => {
+      if (petEl.isConnected && petEl.offsetParent) return;
+      clearInterval(watch);
+      if (mcTourSprite === sprite) endTour();
+    }, 800);
+
+    const go = (k) => { playUiClick(); renderTourView(body, theme, k); };
+    const leave = (then) => { playUiClick(); endTour(); then(); };
+    const q = (sel) => body.querySelector(sel);
+    if (q('.mc-tour-skip')) q('.mc-tour-skip').addEventListener('click', () => leave(() => renderMenuView(body, theme)));
+    if (q('.mc-tour-back')) q('.mc-tour-back').addEventListener('click', () => go(i - 1));
+    q('.mc-tour-next').addEventListener('click', () => (step.last ? leave(() => renderMenuView(body, theme)) : go(i + 1)));
+    if (q('.mc-tour-try')) q('.mc-tour-try').addEventListener('click', () => leave(() => {
+      if (step.try === 'crm') renderNotebookView(body, theme);
+      else if (step.try === 'tidy') renderTidyView(body, theme);
+      else if (step.try === 'walk' && mcStartWalk) mcStartWalk();
+    }));
   }
 
   function renderBackButton(body, theme) {
@@ -7528,6 +7626,7 @@ ${Object.entries(props).map(([k, v]) => `    <apps:property name="${xmlAttr(k)}"
 
     function closeDialog() {
       hideComposeSpotlight();
+      endTour();
       dialog.style.display = 'none';
       backdrop.style.display = 'none';
       contextCard.update();
@@ -7608,6 +7707,28 @@ ${Object.entries(props).map(([k, v]) => `    <apps:property name="${xmlAttr(k)}"
       closeDialog();
       setTimeout(() => wanderer.walkNow(), 250);
     };
+
+    // First run: the pet introduces itself with the tour - once per person
+    // (synced), and not while you're in the middle of writing an email.
+    function openTour() {
+      if (wanderer) wanderer.abort();
+      wakeUp();
+      dialog.style.display = 'flex';
+      backdrop.style.display = 'block';
+      renderTourView(dialog.querySelector('.mc-dialog-body'), currentTheme);
+      positionDialogForOpen();
+      contextCard.update();
+      writingCoach.update();
+    }
+    chrome.storage.sync.get(MC_TOUR_SEEN_KEY).then((data) => {
+      if (data[MC_TOUR_SEEN_KEY]) return;
+      setTimeout(() => {
+        if (!isExtensionContextValid() || dialog.style.display !== 'none') return;
+        if (document.querySelector('[role="dialog"] [g_editable="true"], [role="dialog"] [contenteditable="true"]')) return; // next time
+        chrome.storage.sync.set({ [MC_TOUR_SEEN_KEY]: Date.now() }).catch(() => {});
+        openTour();
+      }, 4000);
+    }).catch(() => {});
 
     // Out for a walk: now and then (setting `wanderingPet`) the pet hops out
     // of the bubble and wanders along the bubble's baseline - walks off,
