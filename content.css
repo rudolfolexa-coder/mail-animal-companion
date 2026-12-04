@@ -303,8 +303,14 @@
   pointer-events: none;
 }
 
-.mc-btn-away svg {
+/* Pinned size and no margin: the older `.mc-companion-btn svg` rule (72%)
+   and the pixel icons' inline margin would otherwise stretch it to ~40px
+   and push it off-centre. 24px = 2px per icon pixel, the bubble's grid. */
+.mc-companion-btn .mc-btn-away svg {
   display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0;
   opacity: 0.75;
 }
 
@@ -373,6 +379,13 @@
   max-width: min(440px, calc(100vw - 56px));
 }
 
+/* During the countdown and the game the pet just sits there peeking over
+   the card - no bobbing up and down to distract from typing. */
+.send-fx-card-game .send-fx-peek-window {
+  animation: none;
+  height: 38px;
+}
+
 .send-fx-game-offer,
 .send-fx-game {
   margin-top: 14px;
@@ -420,6 +433,35 @@
 .send-fx-game-btn:focus-visible {
   outline: 3px solid #7FB2E5;
   outline-offset: 2px;
+}
+
+.send-fx-game-countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+}
+
+.send-fx-count {
+  font-size: 56px;
+  color: #1f1f1f;
+  text-shadow: 4px 4px 0 #C9C3B0;
+  animation: send-fx-count-pop 0.7s steps(4) 1;
+}
+
+.send-fx-count.is-go {
+  font-size: 44px;
+  color: #3E8E57;
+}
+
+@keyframes send-fx-count-pop {
+  0% { transform: scale(1.6); opacity: 0; }
+  30% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.92); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send-fx-count { animation: none; }
 }
 
 .send-fx-game-top {

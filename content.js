@@ -1093,12 +1093,66 @@
     return MC_GAME_LINES.map((tier) => tier[Math.floor(Math.random() * tier.length)]);
   }
 
+  // A short retro beep for the countdown: a plain tick for 3-2-1, a higher
+  // two-step chirp for "Go!".
+  function playCountdownBeep(go) {
+    try {
+      const ac = getAudioContext();
+      const play = () => {
+        const now = ac.currentTime;
+        const len = go ? 0.32 : 0.12;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(go ? 880 : 523, now);
+        if (go) osc.frequency.setValueAtTime(1175, now + 0.1);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + len);
+        osc.connect(gain).connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + len + 0.02);
+      };
+      if (ac.state === 'suspended') ac.resume().then(play).catch(() => {});
+      else play();
+    } catch (e) {
+      // Audio blocked - the countdown still shows.
+    }
+  }
+
+  // "Let's play": 3... 2... 1... Go! (with a beep each) while the pet
+  // explains the rules, then the game - its timer only starts at Go.
   function startTypingGame(ctx) {
+    const { theme, card, muted } = ctx;
+    const text = MC_GAME_TEXT[theme.id] || MC_GAME_TEXT.cat;
+    card.classList.add('send-fx-card-game');
+    petSay(ctx, text.intro);
+    const box = document.createElement('div');
+    box.className = 'send-fx-game send-fx-game-countdown';
+    box.setAttribute('aria-live', 'assertive');
+    card.appendChild(box);
+    const steps = ['3', '2', '1', 'Go!'];
+    let i = 0;
+    const tick = () => {
+      if (!box.isConnected) return; // card closed meanwhile
+      if (i >= steps.length) {
+        box.remove();
+        startTypingGameNow(ctx);
+        return;
+      }
+      const go = i === steps.length - 1;
+      box.innerHTML = `<span class="send-fx-count${go ? ' is-go' : ''}">${steps[i]}</span>`;
+      if (!muted) playCountdownBeep(go);
+      i++;
+      setTimeout(tick, go ? 550 : 700);
+    };
+    tick();
+  }
+
+  function startTypingGameNow(ctx) {
     const { theme, card, muted, spriteController } = ctx;
     const text = MC_GAME_TEXT[theme.id] || MC_GAME_TEXT.cat;
     const lines = pickGameLines();
-    card.classList.add('send-fx-card-game');
-    petSay(ctx, text.intro);
 
     const game = document.createElement('div');
     game.className = 'send-fx-game';
